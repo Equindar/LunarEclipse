@@ -3,7 +3,7 @@ import { DarkModeToggle } from "./DarkModeToggle";
 import type { DarkModeToggleArgs } from "./DarkModeToggle.types";
 
 const meta: Meta<DarkModeToggleArgs> = {
-  title: "Components/DarkModeToggle",
+  title: "UI-Library/DarkModeToggle",
   tags: ["autodocs"],
   parameters: {
     docs: {
