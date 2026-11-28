@@ -1,4 +1,5 @@
 import type { HtmlAttributes } from "../../utils/renderHtmlAttributes";
+import type { LogCardStatisticsInput } from "./statistics/LogCardStatistics.types";
 
 /** Farbton einer Log-Zeile */
 export type LogEntryTone = "default" | "muted" | "success" | "warning" | "danger";
@@ -9,6 +10,9 @@ export type LogEntryTone = "default" | "muted" | "success" | "warning" | "danger
  * - "clock": Uhrzeit in UTC, [HH:MM:SS]
  */
 export type LogTimeMode = "duration" | "clock";
+
+/** Die Tabs der Card: Log-Zeilen ("report"), Statistiken und Ergebnis */
+export type LogCardTab = "report" | "statistics" | "result";
 
 /**
  * Zeitpunkt des Starts in UTC:
@@ -103,6 +107,9 @@ export interface LogCardSectionArgs {
   entries?: LogEntryArgs[];
 }
 
+/** Eine Section, wie sie LogCardArgs.sections erwartet (id, Startzeitpunkt und SSE-Details setzt die Card selbst) */
+export type LogCardSectionInput = Omit<LogCardSectionArgs, "id" | "startedAt" | "sectionId" | "announce" | "step">;
+
 /** Umschalter zwischen Dauer und Uhrzeit */
 export interface LogCardTimeToggleArgs {
   /** Pflicht: ID der LogCard (Root) */
@@ -175,8 +182,25 @@ export interface LogCardArgs {
   sseUrl?: string;
   /** Tailwind-Klassen für den Scroller, vor allem die Höhe (Standard: "max-h-96") */
   scrollerClass?: string;
+  /** Initial gewählter Tab (Standard: "report") */
+  defaultTab?: LogCardTab;
+  /**
+   * Statistiken aus den Ereignissen des Kampfes: Charts der kumulierten Werte über die Zeit mit Bedienelementen
+   * (siehe LogCardStatisticsInput). Hat Vorrang vor statisticsContent.
+   */
+  statistics?: LogCardStatisticsInput;
+  /**
+   * Inhalt des Tabs "Statistiken" als fertiges HTML (wird nicht escaped, Nutzerdaten vorher escapen).
+   * Ohne Angabe steht dort ein Platzhalter. Per SSE lässt er sich über logCardStatisticsSelector füllen.
+   */
+  statisticsContent?: string;
+  /**
+   * Inhalt des Tabs "Ergebnis" als fertiges HTML (wird nicht escaped, Nutzerdaten vorher escapen).
+   * Ohne Angabe steht dort ein Platzhalter. Per SSE lässt er sich über logCardResultSelector füllen.
+   */
+  resultContent?: string;
   /** Die Sections in der Reihenfolge der Anzeige */
-  sections?: Omit<LogCardSectionArgs, "id" | "startedAt" | "sectionId" | "announce" | "step">[];
+  sections?: LogCardSectionInput[];
   class?: string;
   attributes?: HtmlAttributes;
 }
