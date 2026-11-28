@@ -13,12 +13,15 @@ import {
     buildAddDisabled,
     buildAddHandler,
     buildDeltaExpression,
+    buildRemoveDisabled,
+    buildRemoveHandler,
     buildResetHandler,
     buildSubmitDisabled,
     characterSignals,
 } from "./CharacterAttributes.expressions";
 import type {
     CharacterAttributeDefinition,
+    CharacterAttributeKey,
     CharacterAttributeShape,
     CharacterAttributeSignals,
     CharacterAttributeValues,
@@ -26,7 +29,9 @@ import type {
 } from "./CharacterAttributes.types";
 
 const DEFAULT_POINTS_PER_LEVEL = 5;
-const DEFAULT_MAX_VALUE = 20;
+const DEFAULT_HEAD_SEGMENTS = 8;
+const DEFAULT_TAIL_SEGMENTS = 7;
+const MAX_SAFE_VALUE = 999_999;
 const DEFAULT_SUBMIT_ACTION = "@post('/api/character/attributes')";
 
 /** Standardwerte eines frischen Charakters */
@@ -45,6 +50,17 @@ export const characterAttributeDefinitions: readonly CharacterAttributeDefinitio
   { key: "intelligence", label: "Intelligenz", description: "Erhöht Magieschaden und Manapool." },
 ];
 
+/**
+ * Farbe der Leiste je Attribut (Theme-Variablen --color-strength usw.). Die Klassen stehen vollständig
+ * im Code, damit Tailwind sie findet; sie überschreiben bg-primary am Indicator der Segmente.
+ */
+export const characterAttributeColorTw: Record<CharacterAttributeKey, string> = {
+  strength: tw`**:data-[slot=segmented-progress-indicator]:bg-strength`,
+  dexterity: tw`**:data-[slot=segmented-progress-indicator]:bg-dexterity`,
+  vitality: tw`**:data-[slot=segmented-progress-indicator]:bg-vitality`,
+  intelligence: tw`**:data-[slot=segmented-progress-indicator]:bg-intelligence`,
+};
+
 export const characterAttributeRowTw = tw`grid gap-2`;
 export const characterAttributeValueTw = tw`flex shrink-0 items-baseline gap-1 text-sm tabular-nums`;
 
@@ -61,28 +77,29 @@ function clampInt(value: number | undefined, min: number, max: number): number {
 }
 
 /**
- * Einzige Stelle, die SegmentedProgress aufruft.
- * Der Fortschritt folgt dem Signal `valueSignal` (reaktiv), der Startwert dient dem Server-Rendering.
+ * Einzige Stelle, die SegmentedProgress aufruft. Jedes Segment steht für einen Punkt. Die Leiste zeigt die
+ * ersten `head` und die letzten `tail` Punkte, dazwischen steht bei Bedarf das Ellipsis-Element.
+ * Es gibt kein Maximum: `max` ist nur eine hohe Obergrenze, damit Wert und ARIA-Werte nicht begrenzt werden.
  */
 function renderAttributeBar(args: {
+  attribute: CharacterAttributeKey;
   label: string;
   value: number;
-  max: number;
+  head: number;
+  tail: number;
   shape: CharacterAttributeShape;
   valueSignal: string;
 }): string {
-  const attributes: HtmlAttributes = {
-    "aria-label": args.label,
-    "aria-valuemin": 0,
-    "aria-valuemax": args.max,
-    "data-attr:aria-valuenow": args.valueSignal,
-  };
-
   return SegmentedProgress({
     value: args.value,
-    max: args.max,
+    max: MAX_SAFE_VALUE,
     valueSignal: args.valueSignal,
-    attributes,
+    baseline: args.value,
+    shape: args.shape,
+    class: characterAttributeColorTw[args.attribute],
+    ellipsis: { head: args.head, tail: args.tail, label: "{count} weitere" },
+    format: { maximumFractionDigits: 0 },
+    attributes: { "aria-label": args.label },
   });
 }
 
@@ -90,14 +107,28 @@ function renderAttributeRow(
   definition: CharacterAttributeDefinition,
   signals: SignalManager<CharacterAttributeSignals>,
   baseValue: number,
-  maxValue: number,
+  head: number,
+  tail: number,
   shape: CharacterAttributeShape
 ): string {
   const { key, label, description } = definition;
   const valueSignal = signals.signal(key);
   const delta = buildDeltaExpression(signals, key, baseValue);
 
-  const buttons = ATTRIBUTE_STEPS.map((amount) =>
+  const removeButton = Button({
+    children: "\u22121",
+    variant: "outline",
+    size: "sm",
+    attributes: {
+      type: "button",
+      "aria-label": `${label} um 1 verringern`,
+      disabled: true,
+      "data-on:click": buildRemoveHandler(signals, key, baseValue),
+      "data-attr:disabled": buildRemoveDisabled(signals, key, baseValue),
+    },
+  });
+
+  const addButtons = ATTRIBUTE_STEPS.map((amount) =>
     Button({
       children: `+${amount}`,
       variant: "outline",
@@ -105,8 +136,8 @@ function renderAttributeRow(
       attributes: {
         type: "button",
         "aria-label": `${label} um ${amount} erhöhen`,
-        "data-on:click": buildAddHandler(signals, key, amount, maxValue),
-        "data-attr:disabled": buildAddDisabled(signals, key, amount, maxValue),
+        "data-on:click": buildAddHandler(signals, key, amount),
+        "data-attr:disabled": buildAddDisabled(signals, amount),
       },
     })
   ).join("");
@@ -121,13 +152,12 @@ function renderAttributeRow(
     </div>
     <div class="${characterAttributeValueTw}">
       <span data-text="${escapeHtml(valueSignal)}">${baseValue}</span>
-      <span class="text-muted-foreground">/ ${maxValue}</span>
       <span class="text-xs font-medium text-primary" data-text="'+' + (${escapeHtml(delta)})" data-show="${escapeHtml(delta)} > 0" style="display: none;"></span>
     </div>
   </div>
   <div class="flex items-center gap-3">
-    <div class="min-w-0 flex-1">${renderAttributeBar({ label, value: baseValue, max: maxValue, shape, valueSignal })}</div>
-    <div class="flex shrink-0 gap-1">${buttons}</div>
+    <div class="min-w-0 flex-1">${renderAttributeBar({ attribute: key, label, value: baseValue, head, tail, shape, valueSignal })}</div>
+    <div class="flex shrink-0 gap-1">${removeButton}${addButtons}</div>
   </div>
 </div>`;
 }
@@ -139,7 +169,8 @@ function renderAttributeRow(
  */
 export function CharacterAttributesCard(args: CharacterAttributesCardArgs = {}): string {
   const id = args.id || randomId();
-  const maxValue = Math.max(1, clampInt(args.maxValue ?? DEFAULT_MAX_VALUE, 1, 999));
+  const head = clampInt(args.headSegments ?? DEFAULT_HEAD_SEGMENTS, 1, 50);
+  const tail = clampInt(args.tailSegments ?? DEFAULT_TAIL_SEGMENTS, 1, 50);
   const pointsPerLevel = clampInt(args.pointsPerLevel ?? DEFAULT_POINTS_PER_LEVEL, 0, 999);
   const shape = args.shape ?? "rounded";
   const requireAllPoints = args.requireAllPoints ?? true;
@@ -147,14 +178,14 @@ export function CharacterAttributesCard(args: CharacterAttributesCardArgs = {}):
   const values = Object.fromEntries(
     characterAttributeDefinitions.map(({ key }) => [
       key,
-      clampInt(args.values?.[key] ?? defaultCharacterValues[key], 0, maxValue),
+      clampInt(args.values?.[key] ?? defaultCharacterValues[key], 0, MAX_SAFE_VALUE),
     ])
   ) as CharacterAttributeValues;
 
   const signals = characterSignals(id, values, pointsPerLevel);
 
   const rows = characterAttributeDefinitions
-    .map((definition) => renderAttributeRow(definition, signals, values[definition.key], maxValue, shape))
+    .map((definition) => renderAttributeRow(definition, signals, values[definition.key], head, tail, shape))
     .join("");
 
   const pointsBadge = Badge({
@@ -189,7 +220,7 @@ export function CharacterAttributesCard(args: CharacterAttributesCardArgs = {}):
         },
       }),
       Button({
-        children: "Skillung übernehmen",
+        children: "Übernehmen",
         attributes: {
           type: "submit",
           "data-attr:disabled": buildSubmitDisabled(signals, requireAllPoints, pointsPerLevel),

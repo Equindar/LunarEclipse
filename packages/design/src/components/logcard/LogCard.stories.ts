@@ -7,7 +7,7 @@ import { combat5v5Log, resultHtmlFromRewards, sectionsFromCombatLog } from "./st
 import type { LogCardArgs } from "./LogCard.types";
 
 const meta: Meta<LogCardArgs> = {
-  title: "UI-Library/LogCard",
+  title: "Components/Combat/LogCard",
   tags: ["autodocs"],
   parameters: {
     docs: {
