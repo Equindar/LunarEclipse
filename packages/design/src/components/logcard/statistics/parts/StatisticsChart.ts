@@ -1,4 +1,5 @@
-import { ChartContainer, ChartLegendContent, ChartTooltip, LineChart, type ChartDatum } from "../../../chart";
+
+import { ChartContainer, type ChartDatum, ChartLegendContent, ChartTooltip, LineChart } from "../../../../ui/chart";
 import { cn } from "../../../../utils/cn";
 import { formatDuration } from "../../core/logCardTime";
 import { buildTimeSeries } from "../domain/combatStatistics";

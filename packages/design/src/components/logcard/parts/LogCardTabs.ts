@@ -1,6 +1,6 @@
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../../ui/tabs";
 import { escapeHtml } from "../../../utils/escapeHtml";
 import { tw } from "../../../utils/tw";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../tabs";
 import { logCardResultId, logCardStatisticsId, logCardTabsId } from "../core/logCardIds";
 import { LOG_CARD_TABS } from "../core/logCardTabs";
 import type { LogCardTab } from "../LogCard.types";

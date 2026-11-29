@@ -41,6 +41,12 @@
   --dexterity: hsl(123 21% 43%);
   --vitality: hsl(281 27% 52%);
   --intelligence: hsl(207 30% 48%);
+
+  --chart-1: hsl(0, 100%, 50%);
+  --chart-2: hsl(100, 100%, 50%);
+  --chart-3: hsl(50, 100%, 50%);
+  --chart-4: hsl(150, 100%, 50%);
+  --chart-5: hsl(200, 100%, 50%);
 }
 
 [data-theme='sunset'].dark {
@@ -86,4 +92,10 @@
   --dexterity: hsl(116 25% 65%);
   --vitality: hsl(281 34% 72%);
   --intelligence: hsl(204 39% 68%);
+
+  --chart-1: hsl(0, 100%, 50%);
+  --chart-2: hsl(100, 100%, 50%);
+  --chart-3: hsl(50, 100%, 50%);
+  --chart-4: hsl(150, 100%, 50%);
+  --chart-5: hsl(200, 100%, 50%);
 }

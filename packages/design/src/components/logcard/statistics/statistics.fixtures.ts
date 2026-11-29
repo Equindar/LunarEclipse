@@ -129,7 +129,7 @@ export function createCombat5v5(seed = 11): CombatLog {
 
       // Ziel: mit 40 % der schwächste Gegner, sonst zufällig
       const weakest = [...enemies].sort((a, b) => (hp.get(a.id) ?? 0) - (hp.get(b.id) ?? 0))[0];
-      const target = random() < 0.4 ? weakest : enemies[randomInt(0, enemies.length - 1)];
+      const target = random() < 0.4 ? weakest! : enemies[randomInt(0, enemies.length - 1)]!;
       const crit = random() < fighter.critChance;
       const base = randomInt(fighter.damage[0], fighter.damage[1]);
       const amount = crit ? Math.round(base * 1.8) : base;
@@ -186,7 +186,7 @@ function distributeRewards(log: CombatLog, winnerTeamId: string | undefined, exp
       assigned += result[id];
     }
     const best = [...contribution.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
-    if (best) result[best] += pool - assigned;
+    if (best && result[best] !== undefined) result[best] += pool - assigned;
     return result;
   };
 

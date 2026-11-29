@@ -1,4 +1,5 @@
-import type { ChartConfig } from "../../../chart";
+
+import type { ChartConfig } from "../../../../ui/chart";
 import type { CombatLog } from "../domain/combatLog.types";
 import type { StatisticsSelection, StatisticsSeries } from "../domain/combatStatistics";
 
@@ -46,7 +47,7 @@ export function buildStatisticsConfig(
       members.findIndex((member) => member.id === entry.participantId),
       0
     );
-    const hue = TEAM_HUES[team % TEAM_HUES.length];
+    const hue = TEAM_HUES[team % TEAM_HUES.length]!;
     config[entry.key] = {
       label: entry.label,
       theme: {

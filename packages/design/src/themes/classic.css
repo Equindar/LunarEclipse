@@ -41,6 +41,12 @@
   --dexterity: hsl(150 63% 37%);
   --vitality: hsl(267 61% 62%);
   --intelligence: hsl(217 74% 55%);
+
+  --chart-1: hsl(0, 100%, 50%);
+  --chart-2: hsl(100, 100%, 50%);
+  --chart-3: hsl(50, 100%, 50%);
+  --chart-4: hsl(150, 100%, 50%);
+  --chart-5: hsl(200, 100%, 50%);
 }
 
 [data-theme='classic'].dark {
@@ -86,4 +92,10 @@
   --dexterity: hsl(148 52% 56%);
   --vitality: hsl(267 72% 76%);
   --intelligence: hsl(215 83% 72%);
+
+  --chart-1: hsl(0, 100%, 50%);
+  --chart-2: hsl(100, 100%, 50%);
+  --chart-3: hsl(50, 100%, 50%);
+  --chart-4: hsl(150, 100%, 50%);
+  --chart-5: hsl(200, 100%, 50%);
 }

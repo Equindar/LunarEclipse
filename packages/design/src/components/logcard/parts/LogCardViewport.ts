@@ -1,16 +1,16 @@
+import { Scroller } from "../../../ui/scroller";
 import { cn } from "../../../utils/cn";
 import { escapeHtml } from "../../../utils/escapeHtml";
 import { renderAttributes, type HtmlAttributes } from "../../../utils/renderHtmlAttributes";
 import { tw } from "../../../utils/tw";
-import { Scroller } from "../../scroller";
 import { logCardContentId, logCardViewportId } from "../core/logCardIds";
 import { logCardAttributes } from "../core/logCardSignals";
 import {
-  buildEmptyVisibleExpression,
-  buildFollowHandler,
-  buildJumpToLatestHandler,
-  buildJumpVisibleExpression,
-  buildScrollEffect,
+    buildEmptyVisibleExpression,
+    buildFollowHandler,
+    buildJumpToLatestHandler,
+    buildJumpVisibleExpression,
+    buildScrollEffect,
 } from "./LogCardViewport.expressions";
 
 const DEFAULT_SCROLLER_CLASS = "max-h-96";
