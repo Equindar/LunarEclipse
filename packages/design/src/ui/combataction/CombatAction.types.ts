@@ -7,6 +7,13 @@ export type CombatActionBase = "A" | "V" | "N" | "Na" | "Nv";
 export type CombatActionSize = "default" | "sm";
 
 /**
+ * Darstellung des Blocks.
+ * - `default`: Kürzel der Basis-Aktion plus Tempo (oben) und Wirkung (unten) untereinander als Zahl mit Icon (nur Werte ab 1, ein fehlender Wert lässt seinen Platz leer)
+ * - `detailed`: zusätzlich die Notation (`t3,i4`) und die Netto-Energie, die HoverCard nennt auch Kosten und Gewinn
+ */
+export type CombatActionVariant = "default" | "detailed";
+
+/**
  * Eine Kampfaktion als reine Daten: Basis-Aktion plus Verstärkung durch Energie.
  * Schreibweise als Text: `A:t3,i4` ist ein Angriff mit Tempo 3 und Wirkung 4 (i von impact),
  * `A` entspricht `A:t0,i0`.
@@ -31,11 +38,16 @@ export interface CombatActionEnergy {
 
 export interface CombatActionArgs extends CombatActionData {
   /**
-   * Optional: ID der HoverCard mit den Details (Tempo, Wirkung, Kosten, Gewinn, Effekt).
+   * Optional: ID der HoverCard mit den Details (Tempo, Wirkung, Energie, Effekt).
    * Ohne `id` wird nur der Block gerendert. Die ID muss pro Seite eindeutig sein.
    */
   id?: string;
-  /** Eigener Name der Aktion, z. B. "Kraftvoller Hieb" (wird neben der Notation angezeigt) */
+  /** Darstellung (Standard: "default") */
+  variant?: CombatActionVariant;
+  /**
+   * Eigener Name der Aktion, z. B. "Kraftvoller Hieb". Erscheint nur in der HoverCard (und für Screenreader),
+   * nicht im Block. Ohne Angabe nennt die HoverCard die Art mit Suffix, z. B. "Angriff (schnell, stark)".
+   */
   name?: string;
   /** Aktion ist noch nicht erlernt: gestrichelter Rahmen, abgeblendet, aria-disabled */
   locked?: boolean;

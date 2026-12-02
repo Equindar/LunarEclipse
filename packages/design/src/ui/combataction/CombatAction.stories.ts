@@ -4,9 +4,11 @@ import {
     calcCombatActionEnergy,
     COMBAT_ACTION_BASES,
     COMBAT_ACTION_LABELS,
+    COMBAT_ACTION_VARIANTS,
     CombatAction,
     formatCombatActionCode,
     formatCombatActionEnergy,
+    getCombatActionName,
 } from "./CombatAction";
 import type { CombatActionArgs, CombatActionData } from "./CombatAction.types";
 
@@ -15,6 +17,16 @@ type CombatActionStoryArgs = CombatActionArgs & { withDetails?: boolean };
 
 const row = (content: string[]): string => `<div class="flex flex-wrap items-center gap-2">${content.join("")}</div>`;
 
+const reinforcedExamples: CombatActionData[] = [
+  { base: "A", tempo: 4 },
+  { base: "A", tempo: 3, impact: 4 },
+  { base: "A", tempo: 1, impact: 5 },
+  { base: "V", tempo: 2, impact: 2 },
+  { base: "N", tempo: 1, impact: 3 },
+  { base: "Na", tempo: 1, impact: 1 },
+  { base: "Nv", impact: 2 },
+];
+
 const meta: Meta<CombatActionStoryArgs> = {
   title: "UI-Library/CombatAction",
   tags: ["autodocs"],
@@ -22,12 +34,13 @@ const meta: Meta<CombatActionStoryArgs> = {
     docs: {
       description: {
         component:
-          "Kampfaktion als Block: Kürzel der Basis-Aktion (A, V, N, Na, Nv), Verstärkung durch Tempo (t) und Wirkung (i) und die Netto-Energie. Eigenentwicklung, gedacht für Kampfplaner, Inventar und Kampfbericht. Mit `id` erscheinen die Details in einer HoverCard; diese funktioniert nur mit geladenem Datastar. Die Energieregeln stehen als reine Funktionen (`calcCombatActionEnergy`) zur Verfügung.",
+          "Kampfaktion als Block: Kürzel der Basis-Aktion (A, V, N, Na, Nv) und, wenn vorhanden, Tempo und Wirkung als Zahl mit Icon. Die Variante `detailed` zeigt zusätzlich die Notation (`t3,i4`) und die Netto-Energie. Eigenentwicklung, gedacht für Kampfplaner, Inventar und Kampfbericht. Mit `id` erscheinen die Details in einer HoverCard; diese funktioniert nur mit geladenem Datastar. Die Energieregeln stehen als reine Funktionen (`calcCombatActionEnergy`) zur Verfügung.",
       },
     },
   },
   argTypes: {
     base: { control: "select", options: [...COMBAT_ACTION_BASES] },
+    variant: { control: "select", options: [...COMBAT_ACTION_VARIANTS] },
     tempo: { control: { type: "number", min: 0, step: 1 } },
     impact: { control: { type: "number", min: 0, step: 1 } },
     name: { control: "text" },
@@ -40,6 +53,7 @@ const meta: Meta<CombatActionStoryArgs> = {
   },
   args: {
     base: "A",
+    variant: "default",
     tempo: 2,
     impact: 4,
     size: "default",
@@ -55,39 +69,67 @@ type Story = StoryObj<CombatActionStoryArgs>;
 
 export const Playground: Story = {};
 
-/** Die fünf Basis-Aktionen ohne Verstärkung: A und V kosten 1 Energie, N bringt 2, Na und Nv je 1 */
+/** Beide Varianten im Vergleich: `default` zeigt nur Kürzel und Werte, `detailed` zusätzlich Notation und Netto-Energie */
+export const Variants: Story = {
+  render: () =>
+    `<div class="flex flex-col gap-3">${[
+      CombatAction({ base: "A", tempo: 3, impact: 4, variant: "default", id: "combat-action-variants-0" }),
+      CombatAction({ base: "A", tempo: 3, impact: 4, variant: "detailed", id: "combat-action-variants-1" }),
+    ]
+      .map((block) => row([block]))
+      .join("")}</div>`,
+};
+
+/** Die fünf Basis-Aktionen ohne Verstärkung: nur das Kürzel, die Details stehen in der HoverCard */
 export const BaseActions: Story = {
   render: () =>
     row(COMBAT_ACTION_BASES.map((base, index) => CombatAction({ base, id: `combat-action-bases-${index}` }))),
 };
 
-/** Verstärkung durch Energie: Tempo (t) macht schneller, Wirkung (i, impact) stärker */
+/** Verstärkung durch Energie: Tempo (Timer) macht schneller, Wirkung (Flamme) stärker. Werte mit 0 entfallen */
 export const Reinforced: Story = {
+  render: () =>
+    row(reinforcedExamples.map((action, index) => CombatAction({ ...action, id: `combat-action-reinforced-${index}` }))),
+};
+
+/** Variante `detailed` mit Notation und Netto-Energie (bisherige Darstellung, ohne linken Balken) */
+export const Detailed: Story = {
+  render: () =>
+    row(
+      reinforcedExamples.map((action, index) =>
+        CombatAction({ ...action, variant: "detailed", id: `combat-action-detailed-${index}` })
+      )
+    ),
+};
+
+/**
+ * Name der Aktion in der HoverCard: die Art mit Suffix ab Tempo bzw. Wirkung 2 (einstellbar über
+ * COMBAT_ACTION_SUFFIX_THRESHOLD). Im Block selbst steht der Name nie, nur das Kürzel und die Werte
+ */
+export const Names: Story = {
   render: () => {
-    const actions: CombatActionData[] = [
-      { base: "A", tempo: 4 },
+    const examples: CombatActionData[] = [
+      { base: "A" },
+      { base: "A", tempo: 1, impact: 1 },
+      { base: "A", tempo: 2 },
+      { base: "A", impact: 2 },
       { base: "A", tempo: 3, impact: 4 },
-      { base: "A", tempo: 1, impact: 5 },
       { base: "V", tempo: 2, impact: 2 },
-      { base: "N", tempo: 1, impact: 3 },
-      { base: "Na", tempo: 1, impact: 1 },
-      { base: "Nv", impact: 2 },
+      { base: "Na", impact: 3 },
     ];
 
-    return row(actions.map((action, index) => CombatAction({ ...action, id: `combat-action-reinforced-${index}` })));
+    const rows = examples
+      .map((example, index) => {
+        const block = CombatAction({ ...example, id: `combat-action-names-${index}` });
+        return `<tr class="border-b"><td class="py-1 pr-4">${block}</td><td class="py-1">${getCombatActionName(example)}</td></tr>`;
+      })
+      .join("");
+
+    return `<table class="text-sm"><thead><tr class="border-b text-left"><th class="py-1 pr-4">Aktion</th><th class="py-1">Name in der HoverCard</th></tr></thead><tbody>${rows}</tbody></table>`;
   },
 };
 
-/** Eigener Name neben der Notation */
-export const Named: Story = {
-  render: () =>
-    row([
-      CombatAction({ base: "A", tempo: 1, impact: 4, name: "Kraftvoller Hieb", id: "combat-action-named-0" }),
-      CombatAction({ base: "V", tempo: 2, impact: 2, name: "Parade", id: "combat-action-named-1" }),
-    ]),
-};
-
-/** Noch nicht erlernte Aktion: gestrichelt und abgeblendet, der Hinweis erscheint in der HoverCard */
+/** Noch nicht erlernte Aktion: gestrichelt und abgeblendet, Name und Hinweis erscheinen in der HoverCard */
 export const Locked: Story = {
   render: () =>
     CombatAction({

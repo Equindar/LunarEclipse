@@ -5,7 +5,20 @@ import type { CombatPlannerArgs, CombatPlannerWeapon } from "./CombatPlanner.typ
 
 const WEAPONS: CombatPlannerWeapon[] = [
   {
-    value: "dolch",
+    value: "wooden-dagger",
+    label: "Holz-Dolch (Training)",
+    actions: [
+      { base: "A", },
+      { base: "A", tempo: 1 },
+      { base: "V", },
+      { base: "V", tempo: 1 },
+      { base: "N", },
+      { base: "N", tempo: 1, impact: 1 },
+      { base: "Na", tempo: 1, impact: 1 },
+    ],
+  },
+  {
+    value: "dagger",
     label: "Dolch",
     actions: [
       { base: "A", tempo: 4 },

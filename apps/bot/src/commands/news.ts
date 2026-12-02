@@ -1,17 +1,17 @@
 import {
-  ChannelType,
-  ContainerBuilder,
-  InteractionContextType,
-  MediaGalleryBuilder,
-  MessageFlags,
-  PermissionFlagsBits,
-  SectionBuilder,
-  SeparatorBuilder,
-  SeparatorSpacingSize,
-  SlashCommandBuilder,
-  TextChannel,
-  TextDisplayBuilder,
-  ThumbnailBuilder,
+    ChannelType,
+    ContainerBuilder,
+    InteractionContextType,
+    MediaGalleryBuilder,
+    MessageFlags,
+    PermissionFlagsBits,
+    SectionBuilder,
+    SeparatorBuilder,
+    SeparatorSpacingSize,
+    SlashCommandBuilder,
+    TextChannel,
+    TextDisplayBuilder,
+    ThumbnailBuilder,
 } from 'discord.js';
 import { Command } from '../types/Command.js';
 import { isServerOwner } from '../utils/isServerOwner.js';
@@ -56,14 +56,12 @@ let command: Command = {
           .addTextDisplayComponents(
             new TextDisplayBuilder().setContent(
               [
-                `# Vorweihnachtszeit und Advent`,
-                `Ich bin zwar etwas spät dran, denn der zweite Advent ist mit dem letzten Sonntag nun auch gekommen. Die zweite Kerze - und hoffentlich nur die Kerze - brennt und stimmt euch ein wenig auf die Weihnachtszeit ein.`,
-                `Für den Weihnachtsmarkt ist ein bei mir irgendwie zu warm, der Glühwein trinkt sich definitiv besser bei kälteren Außentemperaturen...
+                `# Adventszeitwünsche 2026`,
+                `Die Adventszeit ist bereits in vollem Gange und Weihnachten rückt langsam näher. Auch wenn das Wetter momentan noch nicht so recht zur Jahreszeit passen möchte, hoffe ich, dass ihr die Gelegenheit findet, ein wenig zur Ruhe zu kommen und die Vorweihnachtszeit zu genießen.
 
-*Im Hintergrund geht die Entwicklung am Prototypen für den Kampf weiter, auch der DiscordBot bekommt seine ersten Funktionen verpasst.
-Ich plane mal, abends hier im VoiceKanal "Getuschel" anwesend zu sein, falls ihr Fragen habt.*
+*Ich werde abends wieder häufiger im Voice-Kanal „Getuschel“ anzutreffen sein. Schaut gerne vorbei, wenn ihr Lust habt oder einfach etwas quatschen möchtet. Falls ihr Fragen habt, bin ich natürlich auch gerne für euch da.*
 
-Ich wünsche euch eine besinnliche Zeit, wenig Stress beim Einkaufen der Geschenke für eure Lieben und bleibt bei guter Gesundheit!`,
+Ich wünsche euch eine schöne und besinnliche Adventszeit, möglichst wenig Stress bei den letzten Weihnachtsvorbereitungen und natürlich viel Gesundheit. Genießt die Zeit mit euren Lieben und lasst es euch gut gehen!`,
                 `-# ~Equindar`,
               ].join('\n'),
             ),
@@ -76,7 +74,7 @@ Ich wünsche euch eine besinnliche Zeit, wenig Stress beim Einkaufen der Geschen
       containerComponent.addMediaGalleryComponents(
         new MediaGalleryBuilder().addItems({
           media: {
-            url: 'https://c4.wallpaperflare.com/wallpaper/232/233/70/new-year-christmas-spruce-candles-wallpaper-preview.jpg',
+            url: 'https://img.magnific.com/fotos-kostenlos/weihnachtshintergrund-mit-dekorativem-tannenbaum-auf-verschwommenem-hintergrund-mit-bokeh_169016-25802.jpg',
           },
         }),
       );
