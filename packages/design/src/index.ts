@@ -24,6 +24,7 @@ export * from "./ui/input";
 export * from "./ui/inputgroup";
 export * from "./ui/item";
 export * from "./ui/label";
+export * from "./ui/notificationbell";
 export * from "./ui/popover";
 export * from "./ui/progress";
 export * from "./ui/resizable";
@@ -48,6 +49,8 @@ export * from "./ui/toast";
 export * from "./ui/toggle";
 export * from "./ui/togglegroup";
 export * from "./ui/tooltip";
+export * from "./ui/tour";
+
 // Components
 export * from "./components/countdown";
 export * from "./components/darkmodetoggle";
