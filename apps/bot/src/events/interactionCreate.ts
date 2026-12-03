@@ -1,11 +1,17 @@
-import { Events, ChatInputCommandInteraction } from 'discord.js';
-import { Event } from '../types/Event.js';
+import { ChatInputCommandInteraction, Events } from 'discord.js';
 import { CommandExecutionError } from '../errors/CommandExecutionError.js';
+import { Event } from '../types/Event.js';
+import { GITHUB_REFRESH_PREFIX } from '../utils/githubIssueMessage.js';
+import { handleGithubRefreshButton } from '../utils/githubRefreshButton.js';
 
 const event: Event<typeof Events.InteractionCreate> = {
   name: Events.InteractionCreate,
   once: false,
   async execute(client, interaction) {
+    if (interaction.isButton() && interaction.customId.startsWith(`${GITHUB_REFRESH_PREFIX}:`)) {
+      await handleGithubRefreshButton(interaction);
+      return;
+    }
     if (!interaction.isChatInputCommand()) return;
 
     const command = interaction.client.commands.get(interaction.commandName);
