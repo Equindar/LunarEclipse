@@ -1,11 +1,11 @@
 import type { HtmlAttributes } from "../../utils/renderHtmlAttributes";
 import type { CombatActionData, CombatActionSize, CombatActionVariant } from "../combataction";
 
-/** Lernfortschritt einer noch nicht erlernten Kombination, z. B. 3 von 5 Kämpfen */
-export interface CombatActionGroupProgress {
-  /** Bisher erreichter Stand (ganze Zahl, wird auf 0 bis `total` begrenzt) */
+/** Freischaltung einer Kombination: wie oft sie im Kampf eingesetzt wurde, z. B. 3 von 10 Einsätzen */
+export interface CombatActionGroupUnlock {
+  /** Bisherige Einsätze (ganze Zahl, wird auf 0 bis `total` begrenzt) */
   current: number;
-  /** Ziel, ab dem die Kombination erlernt ist (ganze Zahl ab 1) */
+  /** Einsätze, ab denen die Kombination freigeschaltet ist (ganze Zahl ab 1) */
   total: number;
 }
 
@@ -21,7 +21,7 @@ export interface CombatActionGroupArgs {
   /** Kurze Beschreibung der Kombination (erscheint in der HoverCard unter dem Namen) */
   description?: string;
   /**
-   * Optional: ID der HoverCard der Gruppe (Name, Beschreibung, Lernfortschritt, Gesamt-Energie).
+   * Optional: ID der HoverCard der Gruppe (Name, Beschreibung, Freischaltung bzw. Meisterschaft, Gesamt-Energie).
    * Die einzelnen Aktionen bekommen keine eigene HoverCard. Ohne `id` wird nur die Gruppe gerendert.
    * Die ID muss pro Seite eindeutig sein.
    */
@@ -30,17 +30,22 @@ export interface CombatActionGroupArgs {
   variant?: CombatActionVariant;
   /** Grösse der Aktionen (Standard: "default") */
   size?: CombatActionSize;
-  /** Kombination ist noch nicht erlernt: gestrichelter Container, abgeblendete Aktionen, aria-disabled */
-  locked?: boolean;
   /**
-   * Lernfortschritt (braucht `id`). Bei `locked` erscheint er in der HoverCard als SegmentedProgress mit drei Stufen
-   * (Anfänger, Fortgeschritten, Experte) und der Prozentzahl der aktiven Stufe. Unabhängig von `locked` bestimmt er, welche
-   * Meisterschafts-Boni als erreicht gelten (grün hinterlegt): eine Stufe ist gemeistert, sobald ihr Segment voll ist.
+   * Freischaltung. Solange `current` unter `total` liegt, ist die Kombination gesperrt (locked): gestrichelter Container,
+   * abgeblendete Aktionen, aria-disabled; die HoverCard zeigt dann den Freischalt-Fortschritt (z. B. 3 / 10 Einsätze).
+   * Ohne Angabe oder bei ungültigen Werten gilt die Kombination als freigeschaltet.
+   * Die Freischaltung ist losgelöst von der Meisterschaft.
    */
-  progress?: CombatActionGroupProgress;
+  unlock?: CombatActionGroupUnlock;
+  /**
+   * Meisterschaft als Punktwert auf der Skala 0 bis 300: je 100 Punkte eine Stufe (Anfänger, Fortgeschrittener, Experte).
+   * Gilt nur für freigeschaltete Kombinationen und beginnt bei 0 (Anfänger, 0 %). Eine Stufe ist gemeistert, sobald ihr
+   * Segment voll ist; die gemeisterten Boni erscheinen grün hinterlegt in der HoverCard. Ohne Angabe gilt 0.
+   */
+  mastery?: number;
   /**
    * Kombination ist gerade aktiv (z. B. wird im laufenden Kampf ausgeführt): die Umrandung leuchtet dezent und pulsiert.
-   * Der Zustand steckt im Attribut `data-active`, das Leuchten ist reines CSS. Bei `locked` hat `locked` Vorrang.
+   * Der Zustand steckt im Attribut `data-active`, das Leuchten ist reines CSS. Bei gesperrter Kombination ist `active` wirkungslos.
    */
   active?: boolean;
   /** Pfeil zwischen den Aktionen anzeigen (Standard: true) */

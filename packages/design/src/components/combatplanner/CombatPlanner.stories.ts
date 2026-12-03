@@ -40,14 +40,6 @@ const WEAPONS: CombatPlannerWeapon[] = [
       { base: "N", tempo: 1 },
       { base: "Na", tempo: 1, impact: 1 },
       { base: "Nv", impact: 2 },
-      {
-        base: "A",
-        tempo: 1,
-        impact: 4,
-        name: "Kraftvoller Hieb",
-        locked: true,
-        lockedHint: "Wird erlernt, wenn ein passendes Aktionsmuster ausgerüstet und mehrfach im Kampf eingesetzt wurde.",
-      },
     ],
   },
   {

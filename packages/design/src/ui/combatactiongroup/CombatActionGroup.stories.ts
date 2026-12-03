@@ -6,10 +6,13 @@ import {
     formatCombatActionGroupCode,
     parseCombatActionGroupCode,
 } from "./CombatActionGroup";
-import type { CombatActionGroupArgs } from "./CombatActionGroup.types";
+import type { CombatActionGroupArgs, CombatActionGroupUnlock } from "./CombatActionGroup.types";
 
 const chargedStrike: CombatActionData[] = [{ base: "Na" }, { base: "A" }, { base: "A", impact: 3 }];
 const chargedStrikeDescription = "Erst Kraft sammeln, dann zwei Hiebe, der zweite mit voller Wucht.";
+
+/** Freischaltung nach 10 Einsätzen im Kampf; hier ist das Ziel erreicht, die Kombination ist freigeschaltet */
+const unlockReached: CombatActionGroupUnlock = { current: 10, total: 10 };
 
 const row = (content: string[]): string => `<div class="flex flex-wrap items-start gap-4">${content.join("")}</div>`;
 
@@ -20,7 +23,7 @@ const meta: Meta<CombatActionGroupArgs> = {
     docs: {
       description: {
         component:
-          "Kombination mehrerer Kampfaktionen als Gruppe: die Aktionen in einem Container (optional mit Pfeilen dazwischen), darunter der Name. Gedacht für erlernte Kombinationen aus dem Pattern-Matching, z. B. \"Aufgeladener Schlag\" (`Na + A + A:i3`). Eigenentwicklung auf Basis von CombatAction. Die Umrandung kennt zwei Zustände: `locked` (noch nicht erlernt, gestrichelt und gedämpft) und `active` (leuchtet dezent und pulsiert, Zustand im Attribut `data-active`). Mit `id` bekommt die Gruppe eine HoverCard (Name, Beschreibung, Lernfortschritt bei `locked` als SegmentedProgress mit den Stufen Anfänger, Fortgeschritten und Experte, Gesamt-Energie), die einzelnen Aktionen zeigen keine eigene. Die HoverCard funktioniert nur mit geladenem Datastar. Die Schreibweise der Kombination steht als reine Funktionen (`formatCombatActionGroupCode`, `parseCombatActionGroupCode`) zur Verfügung.",
+          "Kombination mehrerer Kampfaktionen als Gruppe: die Aktionen in einem Container (optional mit Pfeilen dazwischen), darunter der Name. Gedacht für erlernte Kombinationen aus dem Pattern-Matching, z. B. \"Aufgeladener Schlag\" (`Na + A + A:i3`). Eigenentwicklung auf Basis von CombatAction. Freischaltung und Meisterschaft sind getrennt: Gesperrt ist eine Kombination, solange `unlock` das Ziel noch nicht erreicht hat (z. B. 3 von 10 Einsätzen im Kampf; gestrichelter, gedämpfter Container). Danach ist sie freigeschaltet und hat die Meisterschaft `mastery` (Skala 0 bis 300, Start bei 0 = Anfänger). Die Umrandung kennt zusätzlich `active` (leuchtet dezent und pulsiert, Zustand im Attribut `data-active`). Mit `id` bekommt die Gruppe eine HoverCard (Name, Beschreibung, Gesamt-Energie): gesperrt mit dem Freischalt-Fortschritt, freigeschaltet mit der Meisterschaft als SegmentedProgress (Anfänger, Adept, Meister) und den Boni. Die einzelnen Aktionen zeigen keine eigene HoverCard. Die HoverCard funktioniert nur mit geladenem Datastar. Die Schreibweise der Kombination steht als reine Funktionen (`formatCombatActionGroupCode`, `parseCombatActionGroupCode`) zur Verfügung.",
       },
     },
   },
@@ -28,10 +31,10 @@ const meta: Meta<CombatActionGroupArgs> = {
     name: { control: "text" },
     actions: { control: "object" },
     description: { control: "text" },
-    progress: { control: "object" },
+    unlock: { control: "object" },
+    mastery: { control: { type: "range", min: 0, max: 300, step: 1 } },
     variant: { control: "select", options: ["default", "detailed"] },
     size: { control: "select", options: ["default", "sm"] },
-    locked: { control: "boolean" },
     active: { control: "boolean" },
     separator: { control: "boolean" },
     id: { control: "text" },
@@ -41,10 +44,10 @@ const meta: Meta<CombatActionGroupArgs> = {
     name: "Aufgeladener Schlag",
     actions: chargedStrike,
     description: chargedStrikeDescription,
-    progress: { current: 3, total: 5 },
+    unlock: unlockReached,
+    mastery: 120,
     variant: "default",
     size: "default",
-    locked: false,
     active: false,
     separator: true,
     id: "combat-action-group-playground",
@@ -57,15 +60,28 @@ type Story = StoryObj<CombatActionGroupArgs>;
 
 export const Playground: Story = {};
 
-/** Erlernte Kombination: Na + A + A:i3, nach fünf Kämpfen mit diesem Muster als "Aufgeladener Schlag" freigeschaltet */
-export const Learned: Story = {
+/** Beide Darstellungen der Aktionen */
+export const Variants: Story = {
   render: () =>
-    CombatActionGroup({
-      name: "Aufgeladener Schlag",
-      actions: chargedStrike,
-      description: chargedStrikeDescription,
-      id: "combat-action-group-learned",
-    }),
+    row([
+      CombatActionGroup({ name: "default", actions: chargedStrike, variant: "default", id: "combat-action-group-variants-0" }),
+      CombatActionGroup({ name: "detailed", actions: chargedStrike, variant: "detailed", id: "combat-action-group-variants-1" }),
+    ]),
+};
+
+/** Alle drei Zustände: aktiv, normal und gesperrt (gestrichelt, gedämpft) */
+export const States: Story = {
+  render: () =>
+    row([
+      CombatActionGroup({ name: "Aktiv", actions: chargedStrike, active: true, id: "combat-action-group-states-0" }),
+      CombatActionGroup({ name: "Freigeschaltet", actions: chargedStrike, id: "combat-action-group-states-1" }),
+      CombatActionGroup({
+        name: "Gesperrt",
+        actions: chargedStrike,
+        unlock: { current: 1, total: 10 },
+        id: "combat-action-group-states-2",
+      }),
+    ]),
 };
 
 /** Mehrere Kombinationen nebeneinander */
@@ -93,104 +109,53 @@ export const Collection: Story = {
     ]),
 };
 
-/** Aktiv (z. B. im laufenden Kampf): die Umrandung leuchtet dezent und pulsiert. Der Zustand steckt in `data-active` */
-export const Active: Story = {
-  render: () =>
-    row([
-      CombatActionGroup({
-        name: "Aufgeladener Schlag",
-        actions: chargedStrike,
-        description: chargedStrikeDescription,
-        active: true,
-        id: "combat-action-group-active-0",
-      }),
-      CombatActionGroup({ name: "Nicht aktiv", actions: chargedStrike, id: "combat-action-group-active-1" }),
-    ]),
-};
-
-/** Alle drei Zustände: aktiv, normal und noch nicht erlernt (gestrichelt, gedämpft) */
-export const States: Story = {
-  render: () =>
-    row([
-      CombatActionGroup({ name: "Aktiv", actions: chargedStrike, active: true, id: "combat-action-group-states-0" }),
-      CombatActionGroup({ name: "Erlernt", actions: chargedStrike, id: "combat-action-group-states-1" }),
-      CombatActionGroup({
-        name: "Nicht erlernt",
-        actions: chargedStrike,
-        locked: true,
-        progress: { current: 1, total: 5 },
-        id: "combat-action-group-states-2",
-      }),
-    ]),
-};
-
-/** Noch nicht erlernt: gestrichelter, gedämpfter Container, abgeblendete Aktionen, gedämpftes Label. Die HoverCard zeigt den Lernfortschritt als SegmentedProgress */
-export const Locked: Story = {
-  render: () =>
-    CombatActionGroup({
-      name: "Aufgeladener Schlag",
-      actions: chargedStrike,
-      description: chargedStrikeDescription,
-      locked: true,
-      progress: { current: 3, total: 5 },
-      id: "combat-action-group-locked",
-    }),
-};
-
-/** Lernfortschritt in den drei Stufen: die HoverCard zeigt den SegmentedProgress und die Prozentzahl der aktiven Stufe (Skala 0 bis 300, 101 ist 1 % in Fortgeschritten) */
-export const LearnProgress: Story = {
+/** Freischalt-Fortschritt: die HoverCard zeigt "n / 10 Einsätze" als Progress; bei 10 von 10 ist die Kombination freigeschaltet */
+export const UnlockProgress: Story = {
   render: () =>
     row(
-      [
-        { current: 1, total: 5 },
-        { current: 2, total: 5 },
-        { current: 3, total: 5 },
-        { current: 4, total: 5 },
-        { current: 5, total: 5 },
-      ].map((progress, index) =>
+      [1, 3, 5, 7, 9, 10].map((current, index) =>
         CombatActionGroup({
-          name: `${progress.current} von ${progress.total}`,
+          name: `${current} von 10`,
           actions: chargedStrike,
           description: chargedStrikeDescription,
-          locked: true,
-          progress,
-          id: `combat-action-group-learn-progress-${index}`,
+          unlock: { current, total: 10 },
+          id: `combat-action-group-unlock-progress-${index}`,
         })
       )
     ),
 };
 
 /**
- * Meisterschafts-Boni in der HoverCard: gemeisterte Stufen sind grün hinterlegt (Segment voll), bei Experte sinken die
- * Energie-Gesamtkosten um 2 (bei Na + A + A:i3 sind es −4, mit gemeistertem Experte −2)
+ * Meisterschaft in den drei Stufen: die HoverCard zeigt das SegmentedProgress und die Prozentzahl der aktiven Stufe
+ * (Skala 0 bis 300, 101 ist 1 % in Adept). Gemeisterte Stufen sind grün hinterlegt (Segment voll), bei Meister
+ * sinken die Energie-Gesamtkosten um 2 (bei Na + A + A:i3 sind es −4, mit gemeistertem Meister −2).
  */
 export const Mastery: Story = {
   render: () =>
     row(
-      [
-        { current: 1, total: 5 },
-        { current: 2, total: 5 },
-        { current: 4, total: 5 },
-        { current: 5, total: 5 },
-      ].map((progress, index) =>
+      [0, 100, 101, 150, 200, 250, 300].map((mastery, index) =>
         CombatActionGroup({
-          name: `${progress.current} von ${progress.total}`,
+          name: `${mastery} / 300`,
           actions: chargedStrike,
           description: chargedStrikeDescription,
-          progress,
+          unlock: unlockReached,
+          mastery,
           id: `combat-action-group-mastery-${index}`,
         })
       )
     ),
 };
 
-/** Gesamt-Energie einer Kombination, berechnet mit `calcCombatActionGroupEnergy` (die HoverCard zeigt nur Netto als Energie-Gesamtkosten, bei gemeistertem Experte um den Bonus gesenkt) */
+/** Gesamt-Energie einer Kombination, berechnet mit `calcCombatActionGroupEnergy` (die HoverCard zeigt nur Netto als Energie-Gesamtkosten, bei gemeistertem Meister um den Bonus gesenkt) */
 export const TotalEnergy: Story = {
   render: () => {
     const combos: { name: string; actions: CombatActionData[] }[] = [
       { name: "Aufgeladener Schlag", actions: chargedStrike },
       { name: "Doppelhieb", actions: [{ base: "A", tempo: 3 }, { base: "A", tempo: 3 }] },
       { name: "Gegenstoss", actions: [{ base: "V", impact: 2 }, { base: "Nv" }, { base: "A", tempo: 2, impact: 2 }] },
+      { name: "...", actions: [{ base: "N"}, { base: "Nv" }, { base: "A", tempo: 5}] },
+      { name: "...", actions: [{ base: "A"}, { base: "V" }, { base: "V" }, { base: "V" }, { base: "N", impact: 5 }, ] },
+
     ];
 
     const rows = combos
@@ -202,15 +167,6 @@ export const TotalEnergy: Story = {
 
     return `<table class="text-sm"><thead><tr class="border-b text-left"><th class="py-1 pr-4">Kombination</th><th class="py-1 pr-4">Schreibweise</th><th class="py-1 pr-4 text-right">Kosten</th><th class="py-1 pr-4 text-right">Gewinn</th><th class="py-1 text-right">Netto</th></tr></thead><tbody>${rows}</tbody></table>`;
   },
-};
-
-/** Beide Darstellungen der Aktionen */
-export const Variants: Story = {
-  render: () =>
-    row([
-      CombatActionGroup({ name: "default", actions: chargedStrike, variant: "default", id: "combat-action-group-variants-0" }),
-      CombatActionGroup({ name: "detailed", actions: chargedStrike, variant: "detailed", id: "combat-action-group-variants-1" }),
-    ]),
 };
 
 /** Beide Grössen */

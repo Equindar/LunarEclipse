@@ -1,10 +1,11 @@
 import type { HtmlAttributes } from "../../utils/renderHtmlAttributes";
 import { type CombatActionData, type CombatActionEnergy, calcCombatActionEnergy, formatCombatActionCode, parseCombatActionCode } from "../combataction";
-import type { CombatActionGroupProgress } from "./CombatActionGroup.types";
+import type { CombatActionGroupUnlock } from "./CombatActionGroup.types";
 
 /**
  * Die Kampfaktionsgruppe hat keine Datastar-Logik. Diese Datei enthält die Schreibweise der Kombination
- * (`Na + A + A:i3`, reine Funktionen, auch serverseitig für das Pattern-Matching nutzbar) und die Attribut-Bausteine.
+ * (`Na + A + A:i3`, reine Funktionen, auch serverseitig für das Pattern-Matching nutzbar), die Freischaltung,
+ * die Meisterschaft und die Attribut-Bausteine.
  * Interne Datei: wird bewusst nicht über index.ts exportiert, CombatActionGroup.ts reicht die
  * öffentlichen Funktionen weiter.
  */
@@ -47,8 +48,38 @@ export function calcCombatActionGroupEnergy(actions: readonly CombatActionData[]
   return total;
 }
 
-/** Stufen des Lernfortschritts: je ein Segment des SegmentedProgress, je ein Drittel des Weges bis zum Erlernen */
-export const COMBAT_ACTION_GROUP_LEARN_STAGES: readonly string[] = ["Anfänger", "Fortgeschrittener", "Experte"];
+/* ------------------------------------------------------------------------------------------------
+ * Freischaltung: eine Kombination ist gesperrt, bis sie z. B. 10x im Kampf eingesetzt wurde.
+ * Unabhängig von der Meisterschaft.
+ * ---------------------------------------------------------------------------------------------- */
+
+/**
+ * Freischaltung für die Anzeige: ganze Zahlen, `current` auf 0 bis `total` begrenzt.
+ * Ungültige Angaben (`total` unter 1 oder keine Zahl) ergeben `null`, dann gilt die Kombination als freigeschaltet.
+ */
+export function normalizeCombatActionGroupUnlock(unlock: CombatActionGroupUnlock | undefined): CombatActionGroupUnlock | null {
+  if (!unlock || !Number.isFinite(unlock.total) || unlock.total < 1) return null;
+
+  const total = Math.trunc(unlock.total);
+  const current = Number.isFinite(unlock.current) ? Math.min(total, Math.max(0, Math.trunc(unlock.current))) : 0;
+
+  return { current, total };
+}
+
+/** Gesperrt, solange die Einsätze das Ziel noch nicht erreicht haben */
+export function isCombatActionGroupLocked(unlock: CombatActionGroupUnlock | undefined): boolean {
+  const normalized = normalizeCombatActionGroupUnlock(unlock);
+
+  return !!normalized && normalized.current < normalized.total;
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * Meisterschaft: Skala von 0 bis 300, je Stufe ein Segment des SegmentedProgress.
+ * Beginnt mit dem Freischalten bei 0 ("Novize").
+ * ---------------------------------------------------------------------------------------------- */
+
+/** Stufen der Meisterschaft: je ein Segment des SegmentedProgress */
+export const COMBAT_ACTION_GROUP_LEARN_STAGES: readonly string[] = ["Novize", "Adept", "Meister"];
 
 /** Punkte je Stufe auf der Skala des SegmentedProgress: jede Stufe füllt ein Segment, 100 Punkte entsprechen 100 % der Stufe */
 export const COMBAT_ACTION_GROUP_LEARN_STAGE_POINTS = 100;
@@ -66,8 +97,8 @@ export interface CombatActionGroupLearnStage {
 
 /**
  * Aktive Stufe und deren Prozentwert zu einem Wert von 0 bis COMBAT_ACTION_GROUP_LEARN_MAX.
- * Die Prozentangabe bezieht sich nur auf das aktive Segment: 101 ist 1 % in "Fortgeschritten".
- * Ein volles Segment bleibt aktiv, bis der Wert darüber hinausgeht: 100 ist 100 % in "Anfänger", 0 ist 0 % in "Anfänger".
+ * Die Prozentangabe bezieht sich nur auf das aktive Segment: 101 ist 1 % in "Fortgeschrittener".
+ * Ein volles Segment bleibt aktiv, bis der Wert darüber hinausgeht: 100 ist 100 % in "Novize", 0 ist 0 % in "Novize".
  */
 export function resolveCombatActionGroupLearnStage(value: number): CombatActionGroupLearnStage {
   const size = COMBAT_ACTION_GROUP_LEARN_STAGE_POINTS;
@@ -77,26 +108,11 @@ export function resolveCombatActionGroupLearnStage(value: number): CombatActionG
   return { stage, percent: clamped - stage * size };
 }
 
-/** Lernfortschritt für die Anzeige, `value` ist der Wert auf der Skala des SegmentedProgress (0 bis COMBAT_ACTION_GROUP_LEARN_MAX) */
-export interface CombatActionGroupLearnProgress extends CombatActionGroupProgress, CombatActionGroupLearnStage {
-  value: number;
-}
+/** Meisterschaftswert auf 0 bis COMBAT_ACTION_GROUP_LEARN_MAX begrenzt und gerundet; ungültige oder fehlende Werte ergeben 0 */
+export function normalizeCombatActionGroupMastery(mastery: number | undefined): number {
+  if (mastery === undefined || !Number.isFinite(mastery)) return 0;
 
-/**
- * Lernfortschritt für die Anzeige: ganze Zahlen, `current` auf 0 bis `total` begrenzt, `value` der Anteil auf der Skala von
- * 0 bis COMBAT_ACTION_GROUP_LEARN_MAX (z. B. 3 von 5 ergibt 180). `stage` und `percent` beschreiben die aktive Stufe.
- * Ungültige Angaben (`total` unter 1 oder keine Zahl) ergeben `null`, dann wird kein Fortschritt gezeigt.
- */
-export function normalizeCombatActionGroupProgress(
-  progress: CombatActionGroupProgress | undefined
-): CombatActionGroupLearnProgress | null {
-  if (!progress || !Number.isFinite(progress.total) || progress.total < 1) return null;
-
-  const total = Math.trunc(progress.total);
-  const current = Number.isFinite(progress.current) ? Math.min(total, Math.max(0, Math.trunc(progress.current))) : 0;
-  const value = Math.round((current / total) * COMBAT_ACTION_GROUP_LEARN_MAX);
-
-  return { current, total, value, ...resolveCombatActionGroupLearnStage(value) };
+  return Math.min(COMBAT_ACTION_GROUP_LEARN_MAX, Math.max(0, Math.round(mastery)));
 }
 
 /** Senkung der Gesamt-Energiekosten durch die Meisterung "Experte" */
@@ -112,28 +128,27 @@ export interface CombatActionGroupMasteryBonus {
 
 /**
  * Gleich bleibende Boni für die Meisterung einer Kombination, je Stufe in der Reihenfolge von
- * COMBAT_ACTION_GROUP_LEARN_STAGES (Anfänger, Fortgeschrittener, Experte).
+ * COMBAT_ACTION_GROUP_LEARN_STAGES (Novize, Adept, Meister).
  */
 export const COMBAT_ACTION_GROUP_MASTERY_BONUSES: readonly CombatActionGroupMasteryBonus[] = [
-  { title: "Anfänger", text: "+1 Basis-Tempo" },
-  { title: "Fortgeschrittener", text: "+1 Basis-Wirkung" },
-  { title: "Experte", text: `\u2212${COMBAT_ACTION_GROUP_MASTERY_COST_REDUCTION} Gesamt-Energiekosten` },
+  { title: "Novize", text: "+1 Basis-Tempo" },
+  { title: "Adept", text: "+1 Basis-Wirkung" },
+  { title: "Meister", text: `\u2212${COMBAT_ACTION_GROUP_MASTERY_COST_REDUCTION} Gesamt-Energiekosten` },
 ];
 
 /**
  * Welche Stufen gemeistert sind (gleiche Reihenfolge wie COMBAT_ACTION_GROUP_LEARN_STAGES): eine Stufe gilt als gemeistert,
- * sobald ihr Segment voll ist (Wert ab 100 Anfänger, ab 200 Fortgeschrittener, 300 Experte). Ohne gültigen Fortschritt keine.
+ * sobald ihr Segment voll ist (Wert ab 100 Novize, ab 200 Adept, 300 Meister).
+ * Eine gesperrte Kombination hat keine Meisterschaft, also auch keine gemeisterten Stufen.
  */
-export function getCombatActionGroupMastery(progress: CombatActionGroupProgress | undefined): boolean[] {
-  const normalized = normalizeCombatActionGroupProgress(progress);
+export function getCombatActionGroupMastery(mastery: number | undefined, locked: boolean): boolean[] {
+  const value = locked ? 0 : normalizeCombatActionGroupMastery(mastery);
 
-  return COMBAT_ACTION_GROUP_LEARN_STAGES.map(
-    (_, stage) => !!normalized && normalized.value >= (stage + 1) * COMBAT_ACTION_GROUP_LEARN_STAGE_POINTS
-  );
+  return COMBAT_ACTION_GROUP_LEARN_STAGES.map((_, stage) => value >= (stage + 1) * COMBAT_ACTION_GROUP_LEARN_STAGE_POINTS);
 }
 
 /**
- * Gesamt-Energie mit Meisterschafts-Bonus: ist die letzte Stufe (Experte) gemeistert, sinken die Kosten um
+ * Gesamt-Energie mit Meisterschafts-Bonus: ist die letzte Stufe (Meister) gemeistert, sinken die Kosten um
  * COMBAT_ACTION_GROUP_MASTERY_COST_REDUCTION, höchstens bis 0. Der Gewinn bleibt, `net` wird neu berechnet.
  */
 export function applyCombatActionGroupMastery(energy: CombatActionEnergy, mastery: readonly boolean[]): CombatActionEnergy {
