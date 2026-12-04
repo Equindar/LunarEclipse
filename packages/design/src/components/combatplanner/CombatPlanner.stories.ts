@@ -106,7 +106,6 @@ const meta: Meta<CombatPlannerArgs> = {
       { id: "n-a-a", name: "Nachsetzen", actions: [{ base: "N" }, { base: "A" }, { base: "A" }], unlock: { current: 10, total: 10 } },
       { id: "a-n-a", name: "Wechselschlag", actions: [{ base: "A" }, { base: "N" }, { base: "A" }], unlock: { current: 4, total: 10 } },
       { id: "n-a-a3", name: "Aufgeladener Schlag", actions: [{ base: "N" }, { base: "A" }, { base: "A", impact: 3 }], unlock: { current: 10, total: 10 }, mastery: 105 },
-
     ],
   },
   render: (args) => CombatPlanner(args),

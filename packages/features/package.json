@@ -12,7 +12,7 @@
     },
     "./combat": {
       "types": "./src/combat/index.ts",
-      "import": "./src/combat/index.ts"
+      "default": "./src/combat/index.ts"
     },
     "./users": {
       "types": "./src/users/index.ts",
@@ -29,7 +29,6 @@
   "devDependencies": {
     "@lunareclipse/typescript": "workspace:*",
     "@lunareclipse/utilities": "workspace:*",
-    "@lunareclipse/combat": "workspace:*",
     "@vitest/coverage-v8": "5.1.2",
     "vitest": "^5.1.2"
   }
