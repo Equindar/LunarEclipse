@@ -8,7 +8,7 @@ import {
 } from "@lunareclipse/design";
 import { Hono } from "hono";
 import { streamSSE } from "hono/streaming";
-import { simulation } from "./default.route";
+import { simulation } from "./combatlog.route";
 
 export const mockLogCardRouter = new Hono().get("/log-card/:id", (c) =>
   streamSSE(c, async (stream) => {
