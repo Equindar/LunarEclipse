@@ -1,7 +1,7 @@
 import { EmailAlreadyRegisteredError } from "../../core/errors/EmailAlreadyRegisteredError.js";
-import { Clock } from "../ports/Clock.js";
-import { PasswordHasher } from "../ports/PasswordHasher.js";
-import { RegistrationRepository } from "../ports/RegistrationRepository.js";
+import type { Clock } from "../ports/Clock.js";
+import type { PasswordHasher } from "../ports/PasswordHasher.js";
+import type { RegistrationRepository } from "../ports/RegistrationRepository.js";
 
 export interface RegisterUserInput {
   email: string;
