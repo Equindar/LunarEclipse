@@ -50,6 +50,11 @@ export interface CombatActionGroupArgs {
   active?: boolean;
   /** Pfeil zwischen den Aktionen anzeigen (Standard: true) */
   separator?: boolean;
+  /**
+   * Eigene Darstellung je Aktion (z. B. setzt der Kampfplaner hier Platzhalter für seine SortableItems ein).
+   * Ohne Angabe rendert die Gruppe CombatAction. Trenner zwischen den Aktionen bleiben Sache der Gruppe.
+   */
+  renderAction?: (action: CombatActionData, index: number) => string;
   /** Zusätzliche CSS-Klassen für die Gruppe */
   class?: string;
   /** Zusätzliche HTML-Attribute (werden von den Standard-Attributen überschrieben) */

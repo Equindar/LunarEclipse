@@ -1,3 +1,4 @@
+import { type ComboDefinition, comboMatcherSource } from "@lunareclipse/features/combat";
 import { type CombatActionData, calcCombatActionEnergy, formatCombatActionEnergy } from "../../ui/combataction";
 import type { ComboboxSignals } from "../../ui/combobox";
 import { createSignals } from "../../utils/SignalManager";
@@ -12,6 +13,12 @@ import type { HtmlAttributes } from "../../utils/renderHtmlAttributes";
  * `data-init`-Expression und legt `el.__combatPlannerApi` an. Ein MutationObserver ruft `update()` nach jeder
  * Änderung im DOM auf (Einfügen, Entfernen und Umsortieren von Aktionen, neue Muster).
  *
+ * Kombinationen: `update()` ruft zuerst `regroup()` auf. Das erkennt Kombinationen je Muster (Matcher aus
+ * `@lunareclipse/combat`) und verschiebt die vorhandenen SortableItems in die Platzhalter einer CombatActionGroup
+ * aus den `combat-planner-combo-template`-Vorlagen. Beim Greifen eines Eintrags oder einer Quelle werden alle Gruppen
+ * aufgelöst, damit Sortable und DragCopy wie bisher auf einer flachen Struktur arbeiten. Während eines Zugs
+ * wird nicht gruppiert, nach dem Ablegen holt `update()` es nach.
+ *
  * Hinweise für die Expression (wie im Sortable):
  * - Datastar ersetzt jedes `$name` im Code, deshalb steht darin kein `$` ausser bei Signalen.
  * - Kein `-` direkt hinter einem Signal ohne Leerzeichen.
@@ -25,6 +32,9 @@ export const COMBAT_PLANNER_UID_PLACEHOLDER = "patternuid";
 export const COMBAT_PLANNER_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export const COMBAT_PLANNER_ROOT = "[data-combat-planner]";
+
+/** Teil einer Kombination, den der Browser für das Matching braucht */
+export type CombatPlannerClientCombo = Pick<ComboDefinition, "id" | "steps" | "locked">;
 
 /** Combobox-ID der Waffenauswahl */
 export const combatPlannerWeaponId = (id: string): string => `${id}-weapon`;
@@ -68,12 +78,24 @@ export function formatCombatPlannerTotal(total: number): string {
 const js = (...parts: string[]): string => parts.join(" ");
 
 /** Logik des Planers als `data-init`-Expression. Legt `el.__combatPlannerApi` an. */
-export function buildCombatPlannerInit(initialWeapon: string): string {
+export function buildCombatPlannerInit(
+  initialWeapon: string,
+  combos: readonly CombatPlannerClientCombo[] = [],
+): string {
   return js(
     "el.__combatPlannerApi = (() => {",
     "const root = el;",
     `const PH = ${JSON.stringify(COMBAT_PLANNER_UID_PLACEHOLDER)};`,
     `let weapon = ${JSON.stringify(initialWeapon)};`,
+    `const COMBOS = ${JSON.stringify(combos)};`,
+    `const matchCombos = ${comboMatcherSource};`,
+    "const OBS = { childList: true, subtree: true, attributes: true, attributeFilter: ['data-dragging'] };",
+    "let observer = null;",
+    "let holding = false;",
+    "let broken = false;",
+    "let timer = 0;",
+    "let stamps = [];",
+    "let seen = '';",
     "let seq = 0;",
     "let last = '';",
 
@@ -88,11 +110,60 @@ export function buildCombatPlannerInit(initialWeapon: string): string {
     "const setText = (n, t) => { if (n && n.textContent !== t) { n.textContent = t; } };",
     "const setAttr = (n, k, v) => { if (n && n.getAttribute(k) !== v) { n.setAttribute(k, v); } };",
 
+    // Diagnose: kurze Beschreibung der zuletzt beobachteten fremden Änderungen
+    "const describe = (n) => (n && n.getAttribute ? (n.getAttribute('data-slot') || n.tagName.toLowerCase()) : '#');",
+    "const summarize = (rs) => rs.slice(0, 6).map((r) => r.type + ' ' + describe(r.target) + ' +' + r.addedNodes.length + ' -' + r.removedNodes.length + (r.attributeName ? ' ' + r.attributeName : '')).join(' | ');",
+
+    // Eigene Umbauten ohne Observer, damit sie sich nicht selbst auslösen
+    "const mutate = (fn) => { if (observer) { observer.disconnect(); } try { fn(); } finally { if (observer) { observer.observe(root, OBS); } } };",
+
+    // Gruppen: Vorlage je Kombination, Ruhezustand, Auflösen und Bilden
+    "const comboTpl = (id) => q('template[data-slot=combat-planner-combo-template]').filter((t) => t.getAttribute('data-combo') === id)[0];",
+    "const busy = () => holding || !!root.querySelector('[data-dragging], [data-preview]');",
+    "const unwrap = (scope) => { q('[data-combo-group]', scope).forEach((w) => { q('[data-slot=sortable-item]', w).forEach((it) => { w.parentNode.insertBefore(it, w); }); w.remove(); }); };",
+
+    // Schutzschalter: Gruppierung abschalten, Gruppen auflösen, Diagnose am Root hinterlegen
+    "const trip = () => { broken = true; mutate(() => unwrap()); root.setAttribute('data-combo-error', seen || 'regroup loop'); };",
+
+    "const regroup = () => {",
+    "if (COMBOS.length === 0 || broken || busy()) { return; }",
+    "patterns().forEach((p) => {",
+    "if (broken) { return; }",
+    "const own = items(p);",
+    "const vals = own.map((i) => i.getAttribute('data-value'));",
+    "const found = matchCombos(own.map(codeOf), COMBOS);",
+    "const want = found.map((m) => m.id + ':' + vals.slice(m.start, m.end).join('|')).join(',');",
+    "const have = q('[data-combo-group]', p).map((w) => w.getAttribute('data-combo-group') + ':' + q('[data-slot=sortable-item]', w).map((i) => i.getAttribute('data-value')).join('|')).join(',');",
+    "if (want === have) { return; }",
+    "const now = Date.now();",
+    "stamps = stamps.filter((s) => now - s < 1000);",
+    "stamps.push(now);",
+    "if (stamps.length > 8) { trip(); return; }",
+    "mutate(() => {",
+    "unwrap(p);",
+    "found.forEach((m) => {",
+    "const tpl = comboTpl(m.id);",
+    "if (!tpl) { return; }",
+    "const t = document.createElement('template');",
+    "t.innerHTML = tpl.innerHTML.split(PH).join(uid()).trim();",
+    "const node = t.content.firstElementChild;",
+    "const slots = q('[data-slot=combo-slot]', node);",
+    "own[m.start].parentNode.insertBefore(node, own[m.start]);",
+    "own.slice(m.start, m.end).forEach((it, k) => { if (slots[k]) { slots[k].replaceWith(it); } });",
+    "});",
+    "});",
+    "});",
+    "};",
+
+    // Gruppieren nie synchron im Observer oder Effect, sondern einmal gebündelt per Timer
+    "const schedule = () => { if (timer || COMBOS.length === 0 || broken) { return; } timer = setTimeout(() => { timer = 0; regroup(); }, 0); };",
+
     // Aktueller Wert (Waffe, Muster mit Wahrscheinlichkeit und Aktionen)
     "const read = () => ({ weapon: weapon, patterns: patterns().map((p) => { const i = p.querySelector('input[data-chance]'); return { chance: num(i ? i.value : 0), actions: items(p).map(codeOf) }; }) });",
 
-    // Anzeige aktualisieren: Namen, Energie je Muster, Summe, Tastatur-Ziel und Änderungs-Event
+    // Anzeige aktualisieren: Gruppen planen, Namen, Energie je Muster, Summe, Tastatur-Ziel und Änderungs-Event
     "const update = () => {",
+    "schedule();",
     "const list = patterns();",
     "let total = 0;",
     "list.forEach((p, index) => {",
@@ -160,8 +231,17 @@ export function buildCombatPlannerInit(initialWeapon: string): string {
     "update();",
     "};",
 
+    // Vor jeder Interaktion mit Einträgen oder Quellen die Gruppen auflösen: Sortable und DragCopy sehen dann die flache Struktur wie bisher
+    "const onGrab = (e) => { const t = e.target; if (t && t.closest && t.closest('[data-slot=sortable-item], [data-slot=drag-copy-source]')) { mutate(() => unwrap()); return true; } return false; };",
+    "root.addEventListener('pointerdown', (e) => { if (onGrab(e)) { holding = true; } }, true);",
+    "root.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { onGrab(e); } }, true);",
+    "const release = () => { if (holding) { holding = false; setTimeout(update, 0); } };",
+    "window.addEventListener('pointerup', release, true);",
+    "window.addEventListener('pointercancel', release, true);",
+
     "last = JSON.stringify(read());",
-    "new MutationObserver(() => { update(); }).observe(root, { childList: true, subtree: true });",
+    "observer = new MutationObserver((records) => { seen = summarize(records); update(); });",
+    "observer.observe(root, OBS);",
     "update();",
     "return { update: update, addPattern: addPattern, normalize: normalize, weaponChanged: weaponChanged, getValue: read };",
     "})();"
@@ -194,13 +274,14 @@ export function buildCombatPlannerAttributes(args: {
   id: string;
   weapon: string;
   weaponSignal: string;
+  combos?: readonly CombatPlannerClientCombo[];
   onChange?: string;
 }): HtmlAttributes {
   const attrs: HtmlAttributes = {
     id: args.id,
     "data-combat-planner": true,
     "data-weapon": args.weapon,
-    "data-init": buildCombatPlannerInit(args.weapon),
+    "data-init": buildCombatPlannerInit(args.weapon, args.combos),
     "data-effect": buildCombatPlannerWeaponEffect(args.weaponSignal),
     "data-on:input": "el.__combatPlannerApi?.update()",
   };

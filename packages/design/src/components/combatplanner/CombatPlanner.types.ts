@@ -1,4 +1,5 @@
 import type { CombatActionData } from "../../ui/combataction";
+import type { CombatActionGroupUnlock } from "../../ui/combatactiongroup";
 import type { HtmlAttributes } from "../../utils/renderHtmlAttributes";
 
 /** Eine Aktion im Pool einer Waffe */
@@ -37,6 +38,23 @@ export interface CombatPlannerPattern {
   actions: CombatActionData[];
 }
 
+/**
+ * Bekannte Kombination, die im Muster erkannt und als CombatActionGroup dargestellt wird.
+ * Alles, was hier übergeben wird, steht im ausgelieferten HTML: nur Kombinationen übergeben, die der Spieler kennt.
+ */
+export interface CombatPlannerCombo {
+  /** Eindeutige ID (nur a-z, 0-9 und Bindestrich) */
+  id: string;
+  name: string;
+  description?: string;
+  /** Aktionen in der Reihenfolge des Einsatzes (mindestens eine), exakter Vergleich */
+  actions: CombatActionData[];
+  /** Gesperrt, solange `current` unter `total` liegt, siehe CombatActionGroup */
+  unlock?: CombatActionGroupUnlock;
+  /** Meisterschaft 0 bis 300 */
+  mastery?: number;
+}
+
 /** Wert des Planers, wie ihn `getValue()` und das Event `combat-planner-change` liefern */
 export interface CombatPlannerValue {
   weapon: string;
@@ -56,6 +74,11 @@ export interface CombatPlannerArgs {
    * ausgewählten Waffe stehen und darf nicht gesperrt sein.
    */
   patterns?: CombatPlannerPattern[];
+  /**
+   * Bekannte Kombinationen. Der Browser erkennt sie im Muster (von links, ohne Überlappung, exakter Vergleich)
+   * und zeigt sie als CombatActionGroup. Die Anzeige ist rein kosmetisch.
+   */
+  combos?: CombatPlannerCombo[];
   /** Titel der Card (Standard: "Kampfplaner") */
   title?: string;
   /** Beschreibung der Card */

@@ -3,7 +3,12 @@ import { escapeHtml } from "../../utils/escapeHtml";
 import { renderAttributes, type HtmlAttributes } from "../../utils/renderHtmlAttributes";
 import { renderIcon } from "../../utils/renderIcon";
 import { tw } from "../../utils/tw";
-import { CombatAction, formatCombatActionEnergy, type CombatActionEnergy } from "../combataction";
+import {
+    CombatAction,
+    formatCombatActionEnergy,
+    type CombatActionData,
+    type CombatActionEnergy,
+} from "../combataction";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "../hovercard";
 import { Progress } from "../progress";
 import { SegmentedProgress } from "../segmentedprogress";
@@ -32,6 +37,7 @@ import type { CombatActionGroupArgs, CombatActionGroupUnlock } from "./CombatAct
 export {
     calcCombatActionGroupEnergy,
     formatCombatActionGroupCode,
+    isCombatActionGroupLocked,
     parseCombatActionGroupCode
 } from "./CombatActionGroup.expressions";
 export type { CombatActionGroupArgs, CombatActionGroupUnlock } from "./CombatActionGroup.types";
@@ -159,6 +165,7 @@ function renderDetails(args: CombatActionGroupArgs, energy: CombatActionEnergy, 
  * Gesperrt ist eine Kombination, solange `unlock` das Ziel nicht erreicht hat (z. B. 10 Einsätze im Kampf); die Meisterschaft
  * (`mastery`, 0 bis 300) ist davon losgelöst und beginnt nach dem Freischalten bei 0 ("Novize").
  * Zustände der Umrandung: gesperrt gestrichelt und gedämpft, `active` leuchtet dezent (gesperrt hat Vorrang).
+ * Mit `renderAction` ersetzt der Aufrufer die Darstellung der einzelnen Aktionen (Trenner und Rahmen bleiben).
  */
 export function CombatActionGroup(args: CombatActionGroupArgs): string {
   if (args.actions.length === 0) {
@@ -179,9 +186,10 @@ export function CombatActionGroup(args: CombatActionGroupArgs): string {
   const separator = renderIcon(COMBAT_ACTION_GROUP_SEPARATOR_ICON, { class: combatActionGroupSeparatorTw });
 
   // Ohne id der einzelnen Aktionen rendert CombatAction nur den Block, die HoverCard gehört der Gruppe
-  const items = args.actions
-    .map((action) => CombatAction({ ...action, variant: args.variant, size, locked }))
-    .join(showSeparator ? separator : "");
+  const renderItem =
+    args.renderAction ??
+    ((action: CombatActionData) => CombatAction({ ...action, variant: args.variant, size, locked }));
+  const items = args.actions.map((action, index) => renderItem(action, index)).join(showSeparator ? separator : "");
 
   const itemsClass = cn(combatActionGroupItemsTw, locked && combatActionGroupLockedTw);
   const labelClass = cn(combatActionGroupLabelTw, size === "sm" ? "text-[11px]" : "text-xs", locked && combatActionGroupLabelLockedTw);
