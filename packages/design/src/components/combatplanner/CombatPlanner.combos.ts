@@ -1,7 +1,7 @@
 import type { ComboDefinition } from "@lunareclipse/features/combat";
 import { formatCombatActionCode } from "../../ui/combataction";
 import { isCombatActionGroupLocked } from "../../ui/combatactiongroup";
-import type { CombatPlannerCombo } from "./CombatPlanner.types";
+import type { CombatPlannerCombo, CombatPlannerWeapon } from "./CombatPlanner.types";
 
 /** Kombination mit den Feldern des Planers und denen des Matchings */
 export type PlannerCombo = CombatPlannerCombo & ComboDefinition;
@@ -21,4 +21,18 @@ export function toPlannerCombos(combos: CombatPlannerCombo[] = []): PlannerCombo
       locked: isCombatActionGroupLocked(combo.unlock),
     };
   });
+}
+
+/** Codes der nicht gesperrten Pool-Aktionen einer Waffe: nur diese lassen sich in ein Muster ziehen */
+export function availableCombatPlannerCodes(weapon: CombatPlannerWeapon): Set<string> {
+  return new Set(weapon.actions.filter((action) => !action.locked).map((action) => formatCombatActionCode(action)));
+}
+
+/** Kombinationen, die unter der Waffe gelten: für die Waffe freigegeben und mit lauter verfügbaren Aktionen */
+export function combosForWeapon(combos: readonly PlannerCombo[], weapon: CombatPlannerWeapon): PlannerCombo[] {
+  const available = availableCombatPlannerCodes(weapon);
+  return combos.filter(
+    (combo) =>
+      (!combo.weapons || combo.weapons.includes(weapon.value)) && combo.steps.every((step) => available.has(step)),
+  );
 }

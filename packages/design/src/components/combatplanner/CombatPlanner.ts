@@ -2,6 +2,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../..
 import { DragCopy } from "../../ui/dragcopy";
 import { cn } from "../../utils/cn";
 import { escapeHtml } from "../../utils/escapeHtml";
+import { combosForWeapon } from "./CombatPlanner.combos";
 
 import { buildCombatPlannerAttributes, combatPlannerWeaponSignal } from "./CombatPlanner.expressions";
 import type { CombatPlannerArgs } from "./CombatPlanner.types";
@@ -45,10 +46,19 @@ export function CombatPlanner(args: CombatPlannerArgs): string {
     class: "flex flex-col gap-6",
     children: [
       CombatPlannerCharacterItem({ id, character: args.character, weapons: args.weapons, selected }),
-      CombatPlannerPoolSection({ id, weapons: args.weapons, selected, weaponSignal, firstTarget }),
+      CombatPlannerPoolSection({ id, weapons: args.weapons, combos, selected, weaponSignal, firstTarget }),
       CombatPlannerPatternList({ id, patterns, combos }),
     ],
   });
+
+  const clientCombos = combos.map(({ id: comboId, steps, locked }) => ({
+    id: comboId,
+    steps,
+    locked,
+    weapons: args.weapons
+      .filter((weapon) => combosForWeapon(combos, weapon).some((combo) => combo.id === comboId))
+      .map((weapon) => weapon.value),
+  }));
 
   return Card({
     class: cn("w-full max-w-4xl", args.class),
@@ -58,7 +68,7 @@ export function CombatPlanner(args: CombatPlannerArgs): string {
         id,
         weapon: selected.value,
         weaponSignal,
-        combos: combos.map(({ id: comboId, steps, locked }) => ({ id: comboId, steps, locked })),
+        combos: clientCombos,
         onChange: args.onChange,
       }),
     },

@@ -1,5 +1,5 @@
 import { formatCombatActionCode } from "../../ui/combataction";
-import { type PlannerCombo, toPlannerCombos } from "./CombatPlanner.combos";
+import { type PlannerCombo, availableCombatPlannerCodes, toPlannerCombos } from "./CombatPlanner.combos";
 import { COMBAT_PLANNER_ID_PATTERN } from "./CombatPlanner.expressions";
 import type { CombatPlannerArgs, CombatPlannerPattern, CombatPlannerWeapon } from "./CombatPlanner.types";
 
@@ -12,11 +12,6 @@ export function assertCombatPlannerId(value: string, what: string): void {
   if (!COMBAT_PLANNER_ID_PATTERN.test(value)) {
     throw new Error(`Ungültiger ${what} für CombatPlanner: "${value}" (erlaubt: a-z, 0-9 und Bindestrich)`);
   }
-}
-
-/** Aktionen, die sich in ein Muster ziehen lassen: Codes der nicht gesperrten Pool-Aktionen */
-function availableCodes(weapon: CombatPlannerWeapon): Set<string> {
-  return new Set(weapon.actions.filter((action) => !action.locked).map((action) => formatCombatActionCode(action)));
 }
 
 export interface ResolvedCombatPlanner {
@@ -42,7 +37,7 @@ export function resolveCombatPlanner(args: CombatPlannerArgs): ResolvedCombatPla
       throw new Error(`Ungültige Wahrscheinlichkeit für CombatPlanner: ${String(pattern.chance)} (erlaubt: 0 bis 100)`);
     }
   });
-  const available = availableCodes(selected);
+  const available = availableCombatPlannerCodes(selected);
   patterns.forEach((pattern) =>
     pattern.actions.forEach((action) => {
       const code = formatCombatActionCode(action);
@@ -53,7 +48,14 @@ export function resolveCombatPlanner(args: CombatPlannerArgs): ResolvedCombatPla
   );
 
   const combos = toPlannerCombos(args.combos);
-  combos.forEach((combo) => assertCombatPlannerId(combo.id, "combo.id"));
+  combos.forEach((combo) => {
+    assertCombatPlannerId(combo.id, "combo.id");
+    combo.weapons?.forEach((value) => {
+      if (!args.weapons.some((weapon) => weapon.value === value)) {
+        throw new Error(`Kombination "${combo.id}" verweist auf die unbekannte Waffe "${value}"`);
+      }
+    });
+  });
   if (new Set(combos.map((combo) => combo.id)).size !== combos.length) {
     throw new Error("`CombatPlanner` braucht eindeutige ids für die Kombinationen");
   }
