@@ -1,4 +1,3 @@
-// ports/CombatLog.ts
 export type LogMessage = string | (() => string);
 
 export interface CombatLog {

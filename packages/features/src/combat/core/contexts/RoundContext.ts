@@ -1,16 +1,16 @@
-import { BaseAction } from '../actions/Base';
-import { FighterId } from '../Fighter';
-import { IActionContext } from '../interfaces/ActionContext';
-import { ICombatContext } from '../interfaces/CombatContext';
-import { FighterAction } from '../interfaces/FighterAction';
-import { IRoundContext } from '../interfaces/RoundContext';
-import { TempoGroup, TempoGroupEntry } from '../interfaces/TempoGroup';
-import { RoundFighterState } from '../RoundFighterState';
-import { RuleRegistry } from '../RuleRegistry';
-import { ActionContext } from './ActionContext';
-import { CombatContext } from './CombatContext';
 
-export class RoundContext implements IRoundContext {
+import { BaseAction } from '../actions/Base';
+import { FighterId } from '../entities/Fighter';
+import { RoundFighterStateImpl } from '../entities/RoundFighterState';
+import { RoundFighterState } from '../entities/RoundFighterState.types';
+import { RuleRegistry } from '../rules/RuleRegistry';
+import { FighterAction } from '../value-objects/FighterAction';
+import { TempoGroup, TempoGroupEntry } from '../value-objects/TempoGroup';
+import { ActionContextImpl } from './ActionContext';
+import { CombatContext } from './CombatContext.types';
+import { RoundContext } from './RoundContext.types';
+
+export class RoundContextImpl implements RoundContext {
   roundNumber: number;
   fighters: Map<FighterId, RoundFighterState> = new Map();
 
@@ -28,7 +28,7 @@ export class RoundContext implements IRoundContext {
   tempoGroups?: TempoGroup[];
   log: string[] = [];
 
-  constructor(roundNumber: number, ctx: ICombatContext, registry: RuleRegistry) {
+  constructor(roundNumber: number, ctx: CombatContext, registry: RuleRegistry) {
     this.roundNumber = roundNumber;
     this.combatContext = ctx;
     this.ruleRegistry = registry;
@@ -66,7 +66,7 @@ export class RoundContext implements IRoundContext {
     this.fighters.clear();
     for (const [id, fighter] of this.combatContext.fighters.entries()) {
       if (fighter.health.actual > 0) {
-        const fighterState = RoundFighterState.create(fighter);
+        const fighterState = RoundFighterStateImpl.create(fighter);
         this.fighters.set(id, fighterState);
       }
     }
@@ -84,9 +84,9 @@ export class RoundContext implements IRoundContext {
     });
   }
 
-  createActionContext(actorId: FighterId, actionIndex?: number): IActionContext {
+  createActionContext(actorId: FighterId, actionIndex?: number): ActionContextImpl {
     // --- logger.warn("RoundContext.createActionContext()");
-    const actionCtx = new ActionContext();
+    const actionCtx = new ActionContextImpl();
     actionCtx.build({
       roundCtx: this,
       actorId,

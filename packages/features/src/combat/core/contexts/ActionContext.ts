@@ -1,15 +1,14 @@
-import logger from '../../utils/apiLogger';
 import { NoneAction } from '../actions/None';
-import { FighterId } from '../Fighter';
-import { IActionContext } from '../interfaces/ActionContext';
-import { ActionPhase } from '../interfaces/ActionPhase';
-import { ICombatContext } from '../interfaces/CombatContext';
-import { FighterAction } from '../interfaces/FighterAction';
-import { RoundFighterState } from '../RoundFighterState';
-import { RuleRegistry } from '../RuleRegistry';
-import { RoundContext } from './RoundContext';
+import { FighterId } from '../entities/Fighter';
+import { RoundFighterState } from '../entities/RoundFighterState.types';
+import { RuleRegistry } from '../rules/RuleRegistry';
+import { ActionPhase } from '../types/ActionPhase';
+import { FighterAction } from '../value-objects/FighterAction';
+import { ActionContext } from './ActionContext.types';
+import { CombatContext } from './CombatContext.types';
+import { RoundContext } from './RoundContext.types';
 
-export class ActionContext implements IActionContext {
+export class ActionContextImpl implements ActionContext {
   //** Akteur der Aktion */
   actor!: {
     id: FighterId;
@@ -38,14 +37,14 @@ export class ActionContext implements IActionContext {
   scheduledTime?: number;
   phase?: ActionPhase;
   ctxRound!: RoundContext;
-  ctxCombat!: ICombatContext;
+  ctxCombat!: CombatContext;
   log?: string[] = [];
   cancelled: boolean = false;
 
   constructor() {}
 
   build(params: {
-    combatCtx: ICombatContext;
+    combatCtx: CombatContext;
     roundCtx: RoundContext;
     actorId: FighterId;
     actionIndex?: number;

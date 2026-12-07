@@ -1,7 +1,7 @@
-import { BaseAction } from './Base';
-import { ActionType } from '../types/ActionType';
-import { IActionContext } from '../interfaces/ActionContext';
 import logger from '../../utils/apiLogger';
+import { IActionContext } from '../contexts/ActionContext.types';
+import { ActionType } from '../types/ActionType';
+import { BaseAction } from './Base';
 
 export class NoneAction extends BaseAction {
   /** Basiswerte */

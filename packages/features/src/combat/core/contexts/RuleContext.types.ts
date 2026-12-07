@@ -1,6 +1,6 @@
-import { IActionContext } from './ActionContext';
-import { ICombatContext } from './CombatContext';
-import { IRoundContext } from './RoundContext';
+import { ActionContext } from "./ActionContext.types";
+import { CombatContext } from "./CombatContext.types";
+import { RoundContext } from "./RoundContext.types";
 
 /** RuleContext
  *
@@ -10,14 +10,14 @@ export default interface RuleContext {
    *
    * wird benötigt für Regeln auf Umwelt
    */
-  combatContext: ICombatContext;
+  combatContext: CombatContext;
   /** RoundContext
    * wird benötigt, um Werte im Context anzupassen
    */
-  roundContext?: IRoundContext;
+  roundContext?: RoundContext;
   /** ActionContext (optional)
    * wird für Regeln mit Phase preAction/postAction benötigt
    * * Beispiel: CriticalStrike
    */
-  actionContext?: IActionContext;
+  actionContext?: ActionContext;
 }

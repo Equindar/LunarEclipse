@@ -1,15 +1,16 @@
-import { CombatLog } from '../application/ports/CombatLog';
-import { Rng } from '../application/ports/Rng';
-import { ICombatContext } from '../core/interfaces/CombatContext';
-import { DamageByFighter } from '../core/interfaces/Damage';
-import { IRoundContext } from '../core/interfaces/RoundContext';
-import { Rule } from '../core/interfaces/Rule';
-import { Fighter } from '../Fighter';
+import { Fighter } from "../entities/Fighter";
+import { CombatLog } from "../ports/CombatLog";
+import { Rng } from "../ports/Rng";
+import { Rule } from "../rules/Rule";
+import { RuleRegistry } from "../rules/RuleRegistry";
+import { DamageByFighter } from "../value-objects/Damage";
+import { CombatContext } from "./CombatContext.types";
+import { RoundContextImpl } from "./RoundContext";
+import { RoundContext } from "./RoundContext.types";
 
-import { RuleRegistry } from '../RuleRegistry';
-import { RoundContext } from './RoundContext';
 
-export class CombatContext implements ICombatContext {
+
+export class CombatContextImpl implements CombatContext {
   readonly randomSeed?: string | undefined;
   public currentRound: number;
   readonly environment?:
@@ -43,8 +44,8 @@ constructor(
   }
     rng: Rng;
     logger: CombatLog;
-  createRound(): IRoundContext {
-    return new RoundContext(this.currentRound, this, this.ruleRegistry);
+  createRound(): RoundContext {
+    return new RoundContextImpl(this.currentRound, this, this.ruleRegistry);
   }
   registerRule(rule: Rule): void {
     throw new Error('Method not implemented.');

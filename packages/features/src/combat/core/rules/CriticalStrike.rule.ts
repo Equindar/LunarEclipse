@@ -1,6 +1,5 @@
-import logger from '../../utils/apiLogger';
-import { Rule } from '../interfaces/Rule';
 import { ActionType } from '../types/ActionType';
+import { Rule } from './Rule';
 
 export const CriticalStrikeRule: Rule = {
   name: 'critical-strike',

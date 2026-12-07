@@ -1,9 +1,10 @@
-import { CombatLog, Rng } from '../..';
-import { Fighter, FighterId } from '../../Fighter';
-import { RuleRegistry } from '../../RuleRegistry';
-import { DamageByFighter } from './Damage';
-import { IRoundContext } from './RoundContext';
-import { Rule } from './Rule';
+import { Fighter, FighterId } from '../entities/Fighter';
+import { CombatLog } from '../ports/CombatLog';
+import { Rng } from '../ports/Rng';
+import { Rule } from '../rules/Rule';
+import { RuleRegistry } from '../rules/RuleRegistry';
+import { DamageByFighter } from '../value-objects/Damage';
+import { RoundContext } from './RoundContext.types';
 
 type EnvironmentData = {
   temperature: number;
@@ -12,7 +13,7 @@ type EnvironmentData = {
   humidity: number;
 };
 
-export interface ICombatContext {
+export interface CombatContext {
   readonly identifier: string;
   readonly fighters: Map<FighterId, Fighter>;
   readonly environment?: EnvironmentData;
@@ -27,7 +28,7 @@ export interface ICombatContext {
     end?: Date;
   };
 
-  createRound(): IRoundContext;
+  createRound(): RoundContext;
   registerRule(rule: Rule): void;
   // snapshot(): CombatSnapshot
   // restoreSnapshot():

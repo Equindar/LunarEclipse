@@ -1,5 +1,3 @@
-import RuleContext from './RuleContext';
-
 /** RulePhase(s)
  * * preRound — vor Aktionswahl / Setup (z. B. Runde 1 Boni).
  * * preGroup — vor Auflösung einer Tempo-Gruppe.
@@ -18,21 +16,3 @@ export type RulePhase =
   | 'postActionRound'
   | 'postCombatRound'
   | 'postCombat';
-
-export interface Rule {
-  /** Name der Regel */
-  name: string;
-  /** Phase, in der die Regel angewendet wird */
-  phase: RulePhase;
-  /** Reihenfolge in der Logik */
-  priority?: number; // größer → früher
-  /** Flag zum Stoppen der weiteren Regelüberprüfungen */
-  stopPropagation?: boolean;
-
-  /** Auslöse-Kriterien der Regel */
-  matches(ctx: RuleContext): boolean;
-  /** Wirkung der Regel
-   * - modifiziert CombatContext (ctx)
-   */
-  apply(ctx: RuleContext): void;
-}

@@ -1,5 +1,4 @@
-import logger from '../../utils/apiLogger';
-import { Rule } from '../interfaces/Rule';
+import { Rule } from "./Rule";
 
 /** VengefulComebackRule
  * Wenn der Charakter unter 0 aktuelles Leben fällt:

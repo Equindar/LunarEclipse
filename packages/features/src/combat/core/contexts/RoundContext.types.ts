@@ -1,10 +1,9 @@
-import { FighterId } from '../Fighter';
-import { RoundFighterState } from '../RoundFighterState';
-import { IActionContext } from './ActionContext';
+import { FighterId } from "../entities/Fighter";
+import { RoundFighterState } from "../entities/RoundFighterState.types";
+import { TempoGroup } from "../value-objects/TempoGroup";
+import { ActionContext } from "./ActionContext.types";
 
-import { TempoGroup } from './TempoGroup';
-
-export interface IRoundContext {
+export interface RoundContext {
   readonly roundNumber: number;
   fighters: Map<FighterId, RoundFighterState>;
   log: string[];
@@ -17,7 +16,7 @@ export interface IRoundContext {
   damageMultipliersById: Map<FighterId, number>;
 
   build(): void;
-  createActionContext(actorId: FighterId, patternIndex?: number): IActionContext;
+  createActionContext(actorId: FighterId, patternIndex?: number): ActionContext;
   calculateTempoGroups(): TempoGroup[];
   commit(): void;
 }

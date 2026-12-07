@@ -1,4 +1,4 @@
-import { ActionPattern } from './interfaces/ActionPattern';
+import { ActionPattern } from "../value-objects/ActionPattern";
 
 export type FighterId = string;
 

@@ -1,6 +1,6 @@
-import { IActionContext } from '../interfaces/ActionContext';
-import { FighterAction } from '../interfaces/FighterAction';
+import { IActionContext } from '../interfaces/ActionContext.types';
 import { ActionType } from '../types/ActionType';
+import { FighterAction } from '../value-objects/FighterAction';
 
 export abstract class BaseAction {
   /** Basiswerte */

@@ -1,13 +1,13 @@
-import { RoundContext } from '../contexts/RoundContext';
-import { FighterId } from '../Fighter';
-import { RoundFighterState } from '../RoundFighterState';
-import { RuleRegistry } from '../RuleRegistry';
-import { ActionPhase } from './ActionPhase';
-import { ICombatContext } from './CombatContext';
-import { FighterAction } from './FighterAction';
+import { FighterId } from "../entities/Fighter";
+import { RoundFighterState } from "../entities/RoundFighterState.types";
+import { RuleRegistry } from "../rules/RuleRegistry";
+import { ActionPhase } from "../types/ActionPhase";
+import { FighterAction } from "../value-objects/FighterAction";
+import { CombatContext } from "./CombatContext.types";
+import { RoundContext } from "./RoundContext.types";
 
-export interface IActionContext {
-  readonly ctxCombat: ICombatContext;
+export interface ActionContext {
+  readonly ctxCombat: CombatContext;
   // Actor
   actor: {
     id: FighterId;

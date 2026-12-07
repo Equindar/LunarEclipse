@@ -1,5 +1,4 @@
-import logger from '../../utils/apiLogger';
-import { Rule } from '../interfaces/Rule';
+import { Rule } from "./Rule";
 
 export const EarlyEnergyBoostRule: Rule = {
   name: 'early-energy-boost',

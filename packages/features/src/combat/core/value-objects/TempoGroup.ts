@@ -1,4 +1,4 @@
-import { FighterId } from '../Fighter';
+import { FighterId } from '../entities/Fighter';
 import { FighterAction } from './FighterAction';
 
 export type TempoGroupEntry = {

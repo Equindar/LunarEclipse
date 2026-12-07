@@ -1,7 +1,7 @@
-import { FighterId } from '../Fighter';
-import { ActionPattern } from './ActionPattern';
+import { ActionPattern } from '../value-objects/ActionPattern';
+import { FighterId } from './Fighter';
 
-export interface IRoundFighterState {
+export interface RoundFighterState {
   id: FighterId;
   health: number;
   energy: number;
@@ -14,6 +14,6 @@ export interface IRoundFighterState {
   // resetAttackBuff(): void;
   // resetDefenseBuff(): void;
   // takeDamage(amount: number): void;
-  // gainEnergy(amount: number): void;
+  gainEnergy(amount: number): void;
   // gainHealth(amount: number): void;
 }

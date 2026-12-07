@@ -1,18 +1,18 @@
-import logger from '../utils/apiLogger';
-import { CombatLogger } from '../utils/combatLogger';
-import { IRoundContext } from './interfaces/RoundContext';
-import { ICombatContext } from './interfaces/CombatContext';
-import { ActionPattern } from './interfaces/ActionPattern';
-import { EarlyEnergyBoostRule } from './rules/EarlyEnergyBoost.rule';
-import { VengefulComebackRule } from './rules/VengefulComeback.rule';
-import { formatDuration } from './utils/time';
+import { formatDuration } from '../../utils/time';
+import { CombatContext } from '../contexts/CombatContext.types';
+import { RoundContext } from '../contexts/RoundContext.types';
+import { EarlyEnergyBoostRule } from '../rules/EarlyEnergyBoost.rule';
+import { VengefulComebackRule } from '../rules/VengefulComeback.rule';
+
+import { ActionPattern } from '../value-objects/ActionPattern';
+import { CombatLogger } from './combatLogger';
 
 export class CombatEngine {
   /** Rundenlänge in Millisekunden */
   combatRoundLengthInMs: number = 10000;
-  combatContext: ICombatContext;
+  combatContext: CombatContext;
 
-  constructor(ctx: ICombatContext) {
+  constructor(ctx: CombatContext) {
     this.combatContext = ctx;
   }
 
@@ -164,7 +164,7 @@ export class CombatEngine {
     this.combatContext.log?.forEach((item) => logger.debug(item));
   }
 
-  public commitCombatRound(ctx: IRoundContext) {
+  public commitCombatRound(ctx: RoundContext) {
     // compute finalDamage / energy / apply status durations
     // update combatCtx.fighters (persistent), update logs
     // run resolve end-of-round side effects
@@ -238,7 +238,7 @@ export class CombatEngine {
     return remainingFighters.size === 1;
   }
 
-  public advanceActionIndices(round: IRoundContext) {
+  public advanceActionIndices(round: RoundContext) {
     for (const [id, stage] of round.fighters.entries()) {
       const old = stage.actionIndex ?? 0;
       const next = old + 1;
@@ -252,7 +252,7 @@ export class CombatEngine {
     }
   }
 
-  public ensureActionsForActionRound(roundCtx: IRoundContext) {
+  public ensureActionsForActionRound(roundCtx: RoundContext) {
     for (const [id, f] of roundCtx.fighters.entries()) {
       // defensive: if no actions at all -> request new
       if (!f.actions || !Array.isArray(f.actions.pattern) || f.actions.pattern.length === 0) {
@@ -275,7 +275,7 @@ export class CombatEngine {
   }
 
   private getNewActionPattern(
-    ctx: ICombatContext,
+    ctx: CombatContext,
     fighterId: string,
     random?: () => number,
   ): ActionPattern {

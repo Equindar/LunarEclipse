@@ -1,9 +1,10 @@
+import { ActionType } from '../types/ActionType';
+import { ActionPattern } from '../value-objects/ActionPattern';
 import { Fighter, FighterId } from './Fighter';
-import { ActionPattern } from './interfaces/ActionPattern';
-import { IRoundFighterState } from './interfaces/RoundFighterState';
-import { ActionType } from './types/ActionType';
+import { RoundFighterState } from './RoundFighterState.types';
 
-export class RoundFighterState implements IRoundFighterState {
+
+export class RoundFighterStateImpl implements RoundFighterState {
   constructor(
     public id: FighterId,
     public health: number,
@@ -15,7 +16,7 @@ export class RoundFighterState implements IRoundFighterState {
   ) {}
 
   static create(fighter: Fighter): RoundFighterState {
-    return new RoundFighterState(
+    return new RoundFighterStateImpl(
       fighter.name,
       fighter.health.actual,
       fighter.energy.actual,

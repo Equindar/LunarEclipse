@@ -1,5 +1,5 @@
-import { IActionContext } from "../interfaces/ActionContext";
-import { ActionType } from "../interfaces/ActionType";
+import { IActionContext } from "../contexts/ActionContext.types";
+import { ActionType } from "../types/ActionType";
 import { BaseAction } from "./Base";
 
 
