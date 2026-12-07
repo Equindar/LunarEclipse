@@ -1,8 +1,11 @@
+import { CombatLog } from '../application/ports/CombatLog';
+import { Rng } from '../application/ports/Rng';
+import { ICombatContext } from '../core/interfaces/CombatContext';
+import { DamageByFighter } from '../core/interfaces/Damage';
+import { IRoundContext } from '../core/interfaces/RoundContext';
+import { Rule } from '../core/interfaces/Rule';
 import { Fighter } from '../Fighter';
-import { ICombatContext } from '../interfaces/CombatContext';
-import { DamageByFighter } from '../interfaces/Damage';
-import { IRoundContext } from '../interfaces/RoundContext';
-import { Rule } from '../interfaces/Rule';
+
 import { RuleRegistry } from '../RuleRegistry';
 import { RoundContext } from './RoundContext';
 
@@ -22,18 +25,24 @@ export class CombatContext implements ICombatContext {
   damageTaken?: DamageByFighter | undefined;
   log?: string[] | undefined;
 
-  constructor(
-    public readonly identifier: string,
-    startTime: Date,
-    registry: RuleRegistry,
-  ) {
-    this.ruleRegistry = registry;
+constructor(
+  public readonly identifier: string,
+  startTime: Date,
+  registry: RuleRegistry,
+  services: { rng: Rng; logger: CombatLog; seed: string },
+) {
+  this.ruleRegistry = registry;
+  this.rng = services.rng;
+  this.logger = services.logger;
+  this.randomSeed = services.seed;
     this.currentRound = 0;
     this.time = {
       start: startTime,
       elapsed: 0,
     };
   }
+    rng: Rng;
+    logger: CombatLog;
   createRound(): IRoundContext {
     return new RoundContext(this.currentRound, this, this.ruleRegistry);
   }

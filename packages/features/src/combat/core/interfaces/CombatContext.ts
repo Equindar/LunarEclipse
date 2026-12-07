@@ -1,5 +1,6 @@
-import { Fighter, FighterId } from '../Fighter';
-import { RuleRegistry } from '../RuleRegistry';
+import { CombatLog, Rng } from '../..';
+import { Fighter, FighterId } from '../../Fighter';
+import { RuleRegistry } from '../../RuleRegistry';
 import { DamageByFighter } from './Damage';
 import { IRoundContext } from './RoundContext';
 import { Rule } from './Rule';
@@ -15,6 +16,8 @@ export interface ICombatContext {
   readonly identifier: string;
   readonly fighters: Map<FighterId, Fighter>;
   readonly environment?: EnvironmentData;
+  readonly rng: Rng;
+  readonly logger: CombatLog;
   ruleRegistry: RuleRegistry;
   randomSeed?: string;
   currentRound: number;

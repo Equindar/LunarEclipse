@@ -1,9 +1,7 @@
-import { BaseAction } from './Base';
-import { ActionType } from '../types/ActionType';
-import logger from '../../utils/apiLogger';
-import { IActionContext } from '../interfaces/ActionContext';
-import { formatDuration } from '../utils/time';
-import { CombatLogger } from '../../utils/combatLogger';
+import { IActionContext } from "../interfaces/ActionContext";
+import { ActionType } from "../interfaces/ActionType";
+import { BaseAction } from "./Base";
+
 
 export class AttackAction extends BaseAction {
   /** Basiswerte */

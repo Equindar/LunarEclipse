@@ -1,4 +1,4 @@
-import { User, UserRepository } from '@lunareclipse/features/users';
+import { User, UserRepository } from '@lunareclipse/features';
 import type { UserDataSource } from './UserDataSource.js';
 import { toDomain, toRow } from './UserMapper.js';
 

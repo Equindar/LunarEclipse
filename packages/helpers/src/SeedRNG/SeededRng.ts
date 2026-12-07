@@ -1,5 +1,5 @@
 // infrastructure/SeededRng.ts
-import { Rng } from '../ports/Rng';
+import { Rng } from "../../../features/src/combat";
 
 /** String -> 32-Bit-Startwert (xmur3) */
 function xmur3(str: string): () => number {

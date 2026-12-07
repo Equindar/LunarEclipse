@@ -1,4 +1,4 @@
-import { asEmail, User, asUserID } from '@lunareclipse/features/users';
+import { asEmail, asUserID, User } from '@lunareclipse/features';
 import { UserRow } from './UserDataSource.js';
 
 
