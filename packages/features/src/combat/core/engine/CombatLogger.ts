@@ -1,19 +1,29 @@
-import { formatDuration } from "../../utils/time";
-import { CombatLog, LogMessage } from "../ports/CombatLog";
+import { formatDuration } from '../../../shared/time/formatDuration';
+import type { CombatLog, LogLevel, LogMessage } from '../ports/CombatLog';
 
-/** Nur die Felder, die der Logger wirklich liest: IRoundContext/IActionContext passen strukturell. */
+/** Nur die Felder, die der Logger liest: IRoundContext und IActionContext passen strukturell. */
 type RoundRef = { readonly roundNumber: number };
 type ActionRef = {
-  readonly actor: { readonly id: string; readonly action: { readonly action: { readonly type: string } } };
+  readonly actor: {
+    readonly id: string;
+    readonly action: { readonly action: { readonly type: string } };
+  };
   readonly scheduledTime?: number;
   readonly ctxRound: RoundRef;
 };
 
 const text = (m: LogMessage): string => (typeof m === 'function' ? m() : m);
+const ruleTag = (ruleId?: string): string => (ruleId ? `[rule:${ruleId}]` : '[rule]');
 
+/**
+ * Decorator um einen CombatLog-Sink: ergänzt Kampfzeit, Runde und Akteur als Präfix.
+ *
+ * Performance-Regel: Jede Methode fragt zuerst `sink.isEnabled(level)`.
+ * Ist das Level aus, passiert nichts weiter: kein Zeitformat, kein String, kein Callback.
+ */
 export class CombatLogger implements CombatLog {
   /**
-   * @param sink      eigentliche Ausgabe (Winston, Recording, ...)
+   * @param sink      eigentliche Ausgabe (Winston, Recording, Null, ...), einmal pro Prozess erzeugt
    * @param elapsedMs Kampfzeit; als Funktion, damit kein Zirkelbezug zum CombatContext entsteht
    */
   constructor(
@@ -21,11 +31,23 @@ export class CombatLogger implements CombatLog {
     private readonly elapsedMs: () => number,
   ) {}
 
-  // --- Port CombatLog: jede Meldung bekommt die Kampfzeit als Präfix
-  debug(m: LogMessage): void { this.sink.debug(this.timed(m)); }
-  info(m: LogMessage): void  { this.sink.info(this.timed(m)); }
-  warn(m: LogMessage): void  { this.sink.warn(this.timed(m)); }
-  error(m: LogMessage): void { this.sink.error(this.timed(m)); }
+  isEnabled(level: LogLevel): boolean {
+    return this.sink.isEnabled(level);
+  }
+
+  // --- Port CombatLog: Kampfzeit als Präfix
+  debug(m: LogMessage): void {
+    if (this.sink.isEnabled('debug')) this.sink.debug(this.timed(m));
+  }
+  info(m: LogMessage): void {
+    if (this.sink.isEnabled('info')) this.sink.info(this.timed(m));
+  }
+  warn(m: LogMessage): void {
+    if (this.sink.isEnabled('warn')) this.sink.warn(this.timed(m));
+  }
+  error(m: LogMessage): void {
+    if (this.sink.isEnabled('error')) this.sink.error(this.timed(m));
+  }
 
   // --- Fachliche Kanäle (bisher: combat, round, action, rule)
 
@@ -36,46 +58,42 @@ export class CombatLogger implements CombatLog {
 
   /** bisher Kanal 'rule' */
   rule(msg: LogMessage, ruleId?: string): void {
-    const tag = ruleId ? `[rule:${ruleId}]` : '[rule]';
-    this.debug(() => `${tag} ${text(msg)}`);
+    if (!this.sink.isEnabled('debug')) return;
+    this.sink.debug(this.timed(`${ruleTag(ruleId)} ${text(msg)}`));
   }
 
   /** bisher logRound, Kanal 'combat' */
   logRound(round: RoundRef | undefined, msg: LogMessage): void {
-    const prefix = this.prefix(this.elapsedMs(), round);
-    this.sink.info(() => `${prefix} ${text(msg)}`);
+    if (!this.sink.isEnabled('info')) return;
+    this.sink.info(`${this.prefix(this.elapsedMs(), round)} ${text(msg)}`);
   }
 
   /** bisher logAction; Standard 'debug' entspricht dem alten Kanal 'action' */
   logAction(ac: ActionRef | undefined, msg: LogMessage, level: 'info' | 'debug' = 'debug'): void {
-    if (!ac) return this.log(msg);
-    const line = this.actionLine(ac, msg);
-    this.sink[level](line);
+    if (!this.sink.isEnabled(level)) return;
+    this.sink[level](ac ? this.actionLine(ac, msg) : this.timed(msg));
   }
 
   /** bisher actionRule, Kanal 'rule' */
   actionRule(ac: ActionRef | undefined, msg: LogMessage, ruleId?: string): void {
-    const tag = ruleId ? `[rule:${ruleId}]` : '[rule]';
-    if (!ac) return this.debug(() => `${tag} ${text(msg)}`);
-    this.sink.debug(this.actionLine(ac, () => `${tag} ${text(msg)}`));
+    if (!this.sink.isEnabled('debug')) return;
+    const tagged = `${ruleTag(ruleId)} ${text(msg)}`;
+    this.sink.debug(ac ? this.actionLine(ac, tagged) : this.timed(tagged));
   }
 
-  // --- intern
+  // --- intern: laufen erst, nachdem der Level-Check bestanden ist
 
   private prefix(ms: number, round?: RoundRef): string {
     const r = round ? ` [R${round.roundNumber}]` : '';
     return `[${formatDuration(ms)}]${r}`;
   }
 
-  private timed(m: LogMessage): LogMessage {
-    const ms = this.elapsedMs();
-    return () => `[${formatDuration(ms)}] ${text(m)}`;
+  private timed(m: LogMessage): string {
+    return `[${formatDuration(this.elapsedMs())}] ${text(m)}`;
   }
 
-  private actionLine(ac: ActionRef, msg: LogMessage): LogMessage {
+  private actionLine(ac: ActionRef, msg: LogMessage): string {
     const ms = ac.scheduledTime ?? this.elapsedMs();
-    const prefix = this.prefix(ms, ac.ctxRound);
-    const { id, action } = ac.actor;
-    return () => `${prefix} [${id}] ${action.action.type} - ${text(msg)}`;
+    return `${this.prefix(ms, ac.ctxRound)} [${ac.actor.id}] ${ac.actor.action.action.type} - ${text(msg)}`;
   }
 }

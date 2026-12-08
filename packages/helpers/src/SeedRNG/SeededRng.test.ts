@@ -1,3 +1,4 @@
+import { describe, expect, it } from "vitest";
 import { SeededRng } from "./SeededRng";
 
 describe('SeededRng', () => {

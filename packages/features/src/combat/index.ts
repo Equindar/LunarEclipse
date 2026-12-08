@@ -3,8 +3,8 @@
 
 
 // Application: UseCases
-export * from './application/ports/CombatLog';
-export * from './application/ports/Rng';
+export * from "./core/ports/CombatLog";
+export * from "./core/ports/Rng";
 
 // Domain/Core: Errors
 

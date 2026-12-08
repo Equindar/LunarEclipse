@@ -1,3 +1,4 @@
+import { StatusEffect } from "../effects/StatusEffect.types";
 import { ActionPattern } from "../value-objects/ActionPattern";
 
 export type FighterId = string;
@@ -18,6 +19,7 @@ export class Fighter {
   };
   skills?: string[];
   actions: ActionPattern[];
+  statusEffects: StatusEffect[];
 
   currentActionIndex: number;
   currentPattern?: ActionPattern;
@@ -28,6 +30,7 @@ export class Fighter {
     energy = { maximal: 50, actual: 50 },
     buffs = { nextAttack: 0, nextDefense: 0 },
     actions: ActionPattern[],
+    effects: StatusEffect[] = [],
   ) {
     this.name = name;
     this.health = health;
@@ -35,5 +38,6 @@ export class Fighter {
     this.buffs = buffs;
     this.actions = actions;
     this.currentActionIndex = 0;
+    this.statusEffects = effects;
   }
 }

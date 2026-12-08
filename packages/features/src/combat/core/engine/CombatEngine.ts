@@ -1,18 +1,20 @@
-import { formatDuration } from '../../utils/time';
 import { CombatContext } from '../contexts/CombatContext.types';
 import { RoundContext } from '../contexts/RoundContext.types';
 import { EarlyEnergyBoostRule } from '../rules/EarlyEnergyBoost.rule';
 import { VengefulComebackRule } from '../rules/VengefulComeback.rule';
-
 import { ActionPattern } from '../value-objects/ActionPattern';
-import { CombatLogger } from './combatLogger';
+import { CombatLogger } from './CombatLogger';
 
 export class CombatEngine {
   /** Rundenlänge in Millisekunden */
   combatRoundLengthInMs: number = 10000;
   combatContext: CombatContext;
 
-  constructor(ctx: CombatContext) {
+  constructor(
+    ctx: CombatContext,
+    /** einmal pro Prozess erzeugt (Composition Root), nie pro Runde */
+    private readonly combatLogger: CombatLogger,
+  ) {
     this.combatContext = ctx;
   }
 
@@ -34,29 +36,28 @@ export class CombatEngine {
 
   public resolveCombatRound() {
     // --- logger.warn("CombatEngine.resolveCombatRound()");
-    const combatlogger = new CombatLogger(this.combatContext);
+    const log = this.combatLogger;
     this.combatContext.currentRound += 1;
 
     const roundContext = this.combatContext.createRound();
     roundContext.build();
 
     // this.registry.applyPhase("preCombatRound", { combat: this.combatContext, round: roundContext });
-    // DEBUG Ausgabe
-    logger.info(
-      `[${formatDuration(this.combatContext.time.elapsed)}] Runde #${roundContext.roundNumber}:`,
-    );
-
-    combatlogger.logRound(roundContext, 'testing new CombatLogger');
-    combatlogger.log('testing new CombatLogger');
-
-    roundContext.fighters.forEach((element) => {
-      var debug: string = '';
-      logger.info(`${element.id}: [HP:${element.health}, E:${element.energy}]`);
-      element.actions.pattern.forEach((element) => {
-        debug += `${element.action.type}:t${element.investedTempo},i${element.investedImpact} `;
+    // Rundenstatus: Schleifen und Strings laufen nur, wenn das Level aktiv ist
+    log.logRound(roundContext, 'Runde beginnt');
+    if (log.isEnabled('info')) {
+      roundContext.fighters.forEach((f) =>
+        log.logRound(roundContext, `${f.id}: [HP:${f.health}, E:${f.energy}]`),
+      );
+    }
+    if (log.isEnabled('debug')) {
+      roundContext.fighters.forEach((f) => {
+        const steps = f.actions.pattern
+          .map((a) => `${a.action.type}:t${a.investedTempo},i${a.investedImpact}`)
+          .join(' ');
+        log.debug(`${f.id}: ${f.actions.name} (${f.actions.probability}) - ${steps}`);
       });
-      logger.debug(`${element.actions.name} (${element.actions.probability}) - ${debug}`);
-    });
+    }
 
     // ActionPatterns ermitteln, wenn nötig
     this.ensureActionsForActionRound(roundContext);
@@ -80,7 +81,7 @@ export class CombatEngine {
         const entry = tempoGroup.actions[0];
         // ActionContext erstellen
         const actionContext = roundContext.createActionContext(entry.fighter, entry.actionIndex);
-        combatlogger.logAction(actionContext, 'testing new CombatLogger', 'combat');
+        log.logAction(actionContext, 'startet', 'info');
 
         // Ermittle Perspektive (basierend auf actedFighters)
         if (actionContext.selectedTargets) {
@@ -96,7 +97,7 @@ export class CombatEngine {
           actionContext: actionContext,
         });
         actionContext.execute(perspective, this.combatContext.ruleRegistry);
-        combatlogger.logAction(actionContext, `Aktion wurde ausgeführt!`);
+        log.logAction(actionContext, () => `ausgeführt (${perspective})`);
         this.combatContext.ruleRegistry.applyPhase('postAction', {
           combatContext: this.combatContext,
           roundContext: roundContext,
@@ -121,6 +122,7 @@ export class CombatEngine {
           });
 
         for (const ctx of actionCtxs) ctx.execute('Moment', this.combatContext.ruleRegistry);
+        for (const ctx of actionCtxs) log.logAction(ctx, 'ausgeführt (Moment)');
 
         for (const ctx of actionCtxs)
           this.combatContext.ruleRegistry.applyPhase('postAction', {
@@ -157,11 +159,9 @@ export class CombatEngine {
     roundContext.fighters.forEach((fighter) => {
       if (fighter.health <= 0) {
         // this.combatContext.fighters.delete(element.name);
-        logger.error(`${fighter.id} wurde entfernt. (HP unter 0)`);
-        combatlogger.log(`${fighter.id} wurde entfernt. (HP unter 0)`);
+        log.log(`${fighter.id} wurde entfernt. (HP unter 0)`);
       }
     });
-    this.combatContext.log?.forEach((item) => logger.debug(item));
   }
 
   public commitCombatRound(ctx: RoundContext) {
@@ -173,8 +173,8 @@ export class CombatEngine {
       if (!persistent) continue;
       persistent.health.actual = stage.health;
       persistent.energy.actual = stage.energy;
-      persistent.buffs.nextAttack = stage.nextAttackBonus;
-      persistent.buffs.nextDefense = stage.nextDefenseBonus;
+      persistent.buffs.nextAttack = stage.nextAttackBonus ?? 0;
+      persistent.buffs.nextDefense = stage.nextDefenseBonus ?? 0;
       persistent.currentActionIndex = stage.actionIndex;
       persistent.currentPattern = stage.actions;
       // commit other persistent fields as needed
@@ -386,7 +386,7 @@ export class CombatEngine {
     if (pickIndex === -1) pickIndex = assigned.length - 1;
 
     const action = fighter.actions![pickIndex];
-    logger.debug(`Neues Muster [${fighter.name}]: '${action.name}'`);
+    this.combatLogger.debug(() => `Neues Muster [${fighter.name}]: '${action.name}'`);
     return {
       name: action.name,
       probability: action.probability,

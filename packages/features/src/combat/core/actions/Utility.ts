@@ -1,7 +1,6 @@
-import { BaseAction } from './Base';
+import { ActionContext } from '../contexts/ActionContext.types';
 import { ActionType } from '../types/ActionType';
-import { IActionContext } from '../interfaces/ActionContext';
-import logger from '../../utils/apiLogger';
+import { BaseAction } from './Base';
 
 export class UtilityAction extends BaseAction {
   energyGain: number = 3;
@@ -10,7 +9,7 @@ export class UtilityAction extends BaseAction {
     super(ActionType.UTILITY);
   }
 
-  resolveAsEngage(ctx: IActionContext): void {
+  resolveAsEngage(ctx: ActionContext): void {
     const actor = ctx.actor.id;
 
     const energy = this.energyGain + ctx.actor.action.investedImpact;
@@ -20,10 +19,10 @@ export class UtilityAction extends BaseAction {
     );
   }
 
-  resolveAsReaction(ctx: IActionContext): void {
+  resolveAsReaction(ctx: ActionContext): void {
     this.resolveAsEngage(ctx);
   }
-  resolveAsMoment(ctx: IActionContext): void {
+  resolveAsMoment(ctx: ActionContext): void {
     this.resolveAsEngage(ctx);
   }
 

@@ -1,4 +1,4 @@
-import { IActionContext } from "../contexts/ActionContext.types";
+import { ActionContext } from "../contexts/ActionContext.types";
 import { ActionType } from "../types/ActionType";
 import { BaseAction } from "./Base";
 
@@ -11,7 +11,7 @@ export class AttackAction extends BaseAction {
     super(ActionType.ATTACK);
   }
 
-  resolveAsEngage(ctx: IActionContext): void {
+  resolveAsEngage(ctx: ActionContext): void {
     // logger.error("AttackAction.resolveAsEngage()");
     // Inits
     const actor = ctx.actor.id;
@@ -31,12 +31,12 @@ export class AttackAction extends BaseAction {
     state.resetAttackBuff();
   }
 
-  resolveAsReaction(ctx: IActionContext): void {
+  resolveAsReaction(ctx: ActionContext): void {
     // logger.error("AttackAction.resolveAsReaction()");
     this.resolveAsEngage(ctx);
   }
 
-  resolveAsMoment(ctx: IActionContext): void {
+  resolveAsMoment(ctx: ActionContext): void {
     // logger.error("AttackAction.resolveAsMoment()");
     this.resolveAsEngage(ctx);
   }
