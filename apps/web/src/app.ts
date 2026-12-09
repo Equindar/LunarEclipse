@@ -13,6 +13,8 @@ import { helloRouter } from './routes/hello.route.js';
 import languageRouter from './routes/language.route.js';
 import { ordersRouter } from './routes/orders.route.js';
 
+import { ChatEvents } from '@lunareclipse/features/chat';
+import { chatRoutes } from './routes/chat.route.js';
 import logger from './utils/logger.js';
 
 const i18nLogger = logger.child({ module: 'i18n' });
@@ -26,6 +28,7 @@ const appOptions: HonoOptions<env> = {};
 
 const app = new Hono<env>(appOptions);
 export type ApiType = typeof app;
+const bus = new InMemoryPubSub<ChatEvents>();
 
 // --- Registering Middlewares
 app.use(secureHeaders());
@@ -47,6 +50,8 @@ app.route('/language', languageRouter);
 app.route('/database', databaseRouter);
 app.route('/orders', ordersRouter);
 app.route('/combat', combatRouter);
+app.route("/chat", chatRoutes(bus));
+
 
 
 app.route('/', defaultRouter);

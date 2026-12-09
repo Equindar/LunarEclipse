@@ -14,6 +14,10 @@
       "types": "./src/combat/index.ts",
       "default": "./src/combat/index.ts"
     },
+    "./chat": {
+      "types": "./src/chat/index.ts",
+      "default": "./src/chat/index.ts"
+    },
     "./users": {
       "types": "./src/users/index.ts",
       "import": "./src/users/index.ts"
