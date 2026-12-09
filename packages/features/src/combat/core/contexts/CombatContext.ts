@@ -1,12 +1,12 @@
 import { Fighter } from "../entities/Fighter";
-import { CombatLog } from "../ports/CombatLog";
-import { Rng } from "../ports/Rng";
-import { Rule } from "../rules/Rule";
+import type { CombatLog } from "../ports/CombatLog";
+import type { Rng } from "../ports/Rng";
+import type { Rule } from "../rules/Rule";
 import { RuleRegistry } from "../rules/RuleRegistry";
-import { DamageByFighter } from "../value-objects/Damage";
-import { CombatContext } from "./CombatContext.types";
+import type { DamageByFighter } from "../value-objects/Damage";
+import type { CombatContext } from "./CombatContext.types";
 import { RoundContextImpl } from "./RoundContext";
-import { RoundContext } from "./RoundContext.types";
+import type { RoundContext } from "./RoundContext.types";
 
 
 

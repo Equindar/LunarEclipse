@@ -1,7 +1,6 @@
-import { ActionContext } from "../contexts/ActionContext.types";
-import { ActionType } from "../types/ActionType";
-import { BaseAction } from "./Base";
-
+import type { ActionContext } from '../contexts/ActionContext.types';
+import { ActionType } from '../types/ActionType';
+import { BaseAction } from './Base';
 
 export class AttackAction extends BaseAction {
   /** Basiswerte */
@@ -17,16 +16,17 @@ export class AttackAction extends BaseAction {
     const actor = ctx.actor.id;
     const targets = ctx.selectedTargets;
     const state = ctx.ctxRound.fighters.get(actor)!;
-    const execution = ctx.ctxCombat.time.elapsed + (1000 - ctx.actor.action.investedTempo * 100);
     // logger.verbose(targets);
 
+    const attackBonus = state.nextAttackBonus ?? 0;
     const damage =
-      this.baseDamage + ctx.actor.action.investedImpact + ctx.actor.state.nextAttackBonus;
+      this.baseDamage + ctx.actor.action.investedImpact + attackBonus;
     targets?.forEach((element) => {
       ctx.ctxRound.addPlannedDamage(element.id, damage);
     });
-    logger.debug(
-      `[${formatDuration(execution)}] ${actor} greift an: ${ctx.selectedTargets![0].id} erleidet ${this.baseDamage} + ${ctx.actor.action.investedImpact} + ${ctx.actor.state.nextAttackBonus} Schaden.`,
+    ctx.ctxCombat.logger.debug(
+      () =>
+        `${actor} greift an: ${ctx.selectedTargets![0].id} erleidet ${this.baseDamage} + ${ctx.actor.action.investedImpact} + ${ctx.actor.state.nextAttackBonus} Schaden.`,
     );
     state.resetAttackBuff();
   }

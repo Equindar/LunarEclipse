@@ -9,11 +9,12 @@ export const EarlyEnergyBoostRule: Rule = {
     return false;
   },
   apply: (ctx) => {
-    logger.debug(
-      `"${EarlyEnergyBoostRule.name}"-Rule angewendet. Energie-Regeneration erhöht: +2.`,
+    const log = ctx.combatContext.logger;
+    log.debug(
+      () => `"${EarlyEnergyBoostRule.name}"-Rule angewendet. Energie-Regeneration erhöht: +2.`,
     );
     ctx.roundContext!.fighters.forEach((character) => {
-      logger.debug(`${character.id} hat 2 Energie erhalten.`);
+      log.debug(() => `${character.id} hat 2 Energie erhalten.`);
       character.energy += 2;
     });
   },

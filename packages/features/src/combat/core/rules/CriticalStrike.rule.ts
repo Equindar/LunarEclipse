@@ -13,10 +13,9 @@ export const CriticalStrikeRule: Rule = {
     );
   },
   apply: (ctx) => {
-    //  ctx.damageDealt = ctx.attackerAction.baseDamage * 2;
-    // ctx.action!.ctxRound.fighters.get(ctx.action?.targets[0].id)?.health = ((ctx.action!.self.action.baseDamage + ctx.action!.self.character.nextAttackBonus + ctx.action!.self.impact));
-    logger.debug(
-      `"${CriticalStrikeRule.name}"-Rule angewendet. Angreifer erzielt Kritischen Treffer.`,
+    ctx.combatContext.logger.debug(
+      () =>
+        `"${CriticalStrikeRule.name}"-Rule angewendet. Angreifer erzielt Kritischen Treffer.`,
     );
   },
 };

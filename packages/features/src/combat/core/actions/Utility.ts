@@ -1,4 +1,4 @@
-import { ActionContext } from '../contexts/ActionContext.types';
+import type { ActionContext } from '../contexts/ActionContext.types';
 import { ActionType } from '../types/ActionType';
 import { BaseAction } from './Base';
 
@@ -14,8 +14,9 @@ export class UtilityAction extends BaseAction {
 
     const energy = this.energyGain + ctx.actor.action.investedImpact;
     ctx.ctxRound.addPlannedEnergyGain(actor, energy);
-    logger.debug(
-      `${actor} regeneriert: erhält ${this.energyGain} + ${ctx.actor.action.investedImpact} Energie.`,
+    ctx.ctxCombat.logger.debug(
+      () =>
+        `${actor} regeneriert: erhält ${this.energyGain} + ${ctx.actor.action.investedImpact} Energie.`,
     );
   }
 

@@ -19,4 +19,8 @@ export interface RoundContext {
   createActionContext(actorId: FighterId, patternIndex?: number): ActionContext;
   calculateTempoGroups(): TempoGroup[];
   commit(): void;
+
+  addPlannedDamage(targetId: FighterId, amount: number): void;
+  addPlannedBlock(fighterId: FighterId, amount: number): void;
+  addPlannedEnergyGain(fighterId: FighterId, amount: number) : void;
 }

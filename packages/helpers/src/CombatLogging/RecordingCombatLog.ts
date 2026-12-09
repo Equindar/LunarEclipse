@@ -1,5 +1,4 @@
-// infrastructure/RecordingCombatLog.ts  (für Tests)
-import { CombatLog, LogMessage } from "../../../features/src/combat";
+import type { CombatLog, LogMessage } from '@lunareclipse/features/combat';
 
 export class RecordingCombatLog implements CombatLog {
   readonly entries: { level: string; message: string }[] = [];
@@ -11,4 +10,5 @@ export class RecordingCombatLog implements CombatLog {
   info(m: LogMessage)  { this.add('info', m); }
   warn(m: LogMessage)  { this.add('warn', m); }
   error(m: LogMessage) { this.add('error', m); }
+  isEnabled(): boolean { return true; }
 }

@@ -1,10 +1,16 @@
 import RuleContext from "../contexts/RuleContext.types";
 import { RuleExecutionError } from "../errors/RuleExecutionError";
+import { CombatLog } from "../ports/CombatLog";
 import { Rule } from "./Rule";
 import { RulePhase } from "./RulePhase";
 
+
+const NO_RULES: readonly Rule[] = [];
+
 export class RuleRegistry {
   private rulesByPhase: Map<RulePhase, Rule[]> = new Map();
+
+  constructor(private readonly logger: CombatLog) {}
 
   register(rule: Rule) {
     const arr = this.rulesByPhase.get(rule.phase) ?? [];
@@ -23,14 +29,18 @@ export class RuleRegistry {
   }
 
   applyPhase(phase: RulePhase, ctx: RuleContext) {
-  for (const r of this.rulesByPhase.get(phase) ?? []) {
-    try {
-      if (!r.matches(ctx)) continue;
-      r.apply(ctx);
-    } catch (error) {
-      throw new RuleExecutionError(r.name, phase, error);
+    // wird pro Aktion mehrfach aufgerufen: kein neues Array, wenn die Phase keine Regeln hat
+    const rules = this.rulesByPhase.get(phase) ?? NO_RULES;
+    for (const r of rules) {
+      try {
+        if (!r.matches(ctx)) continue;
+        r.apply(ctx);
+      } catch (error) {
+        // Fail fast: ein Regelfehler kann den Zustand halb mutiert haben. Geloggt wird an der Application-Grenze.
+        throw new RuleExecutionError(r.name, phase, error);
+      }
+      this.logger.debug(() => `Rule:${r.name} angewendet in ${phase}`);
+      if (r.stopPropagation) break;
     }
-    if (r.stopPropagation) break;
   }
-}
 }

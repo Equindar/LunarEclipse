@@ -1,7 +1,6 @@
-import { BaseAction } from './Base';
+import { ActionContext } from '../contexts/ActionContext.types';
 import { ActionType } from '../types/ActionType';
-import { IActionContext } from '../interfaces/ActionContext';
-import logger from '../../utils/apiLogger';
+import { BaseAction } from './Base';
 
 export class UtilityDefendAction extends BaseAction {
   energyGain: number = 2;
@@ -10,22 +9,23 @@ export class UtilityDefendAction extends BaseAction {
     super(ActionType.UTILITY_DEFEND);
   }
 
-  resolveAsEngage(ctx: IActionContext): void {
+  resolveAsEngage(ctx: ActionContext): void {
     const actor = ctx.actor.id;
     const state = ctx.ctxRound.fighters.get(actor)!;
 
     const energy = this.energyGain + ctx.actor.action.investedImpact;
     ctx.ctxRound.addPlannedEnergyGain(actor, energy);
     state.applyBuff(this.type);
-    logger.debug(
-      `${actor} regeneriert: erhält ${this.energyGain} + ${ctx.actor.action.investedImpact} Energie.`,
+    ctx.ctxCombat.logger.debug(
+      () =>
+        `${actor} regeneriert: erhält ${this.energyGain} + ${ctx.actor.action.investedImpact} Energie.`,
     );
   }
 
-  resolveAsReaction(ctx: IActionContext): void {
+  resolveAsReaction(ctx: ActionContext): void {
     this.resolveAsEngage(ctx);
   }
-  resolveAsMoment(ctx: IActionContext): void {
+  resolveAsMoment(ctx: ActionContext): void {
     this.resolveAsEngage(ctx);
   }
 

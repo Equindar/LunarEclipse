@@ -1,5 +1,7 @@
-import RuleContext from '../contexts/RuleContext.types';
-import { RulePhase } from './RulePhase';
+import type RuleContext from '../contexts/RuleContext.types';
+import type { RulePhase } from './RulePhase';
+
+
 
 export interface Rule {
   /** Name der Regel */

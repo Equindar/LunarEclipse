@@ -1,26 +1,27 @@
-import logger from '../../utils/apiLogger';
-import { IActionContext } from '../contexts/ActionContext.types';
+import type { ActionContext } from '../contexts/ActionContext.types';
 import { ActionType } from '../types/ActionType';
 import { BaseAction } from './Base';
 
+/** Fallback, wenn die Energie nicht reicht: bewusst wirkungslos (kein Fehler, kein Stacktrace). */
 export class NoneAction extends BaseAction {
   /** Basiswerte */
   energyCost = 0;
+  energyGain = 1;
 
   constructor() {
     super(ActionType.NONE);
   }
 
-  resolveAsEngage(ctx: IActionContext): void {
-    logger.error('NoneAction.resolveAsEngage()');
-    throw new Error('Method not implemented.');
+  resolveAsEngage(ctx: ActionContext): void {
+    ctx.ctxRound.addPlannedEnergyGain(ctx.actor.id, this.energyGain);
+    ctx.ctxCombat.logger.debug(() => `${ctx.actor.id}: keine Wirkung (NoneAction)`);
   }
-  resolveAsReaction(ctx: IActionContext): void {
-    logger.error('NoneAction.resolveAsReaction()');
-    throw new Error('Method not implemented.');
+  resolveAsReaction(ctx: ActionContext): void {
+    ctx.ctxRound.addPlannedEnergyGain(ctx.actor.id, this.energyGain);
+    this.resolveAsEngage(ctx);
   }
-  resolveAsMoment(ctx: IActionContext): void {
-    logger.error('NoneAction.resolveAsMoment()');
-    throw new Error('Method not implemented.');
+  resolveAsMoment(ctx: ActionContext): void {
+    ctx.ctxRound.addPlannedEnergyGain(ctx.actor.id, this.energyGain);
+    this.resolveAsEngage(ctx);
   }
 }

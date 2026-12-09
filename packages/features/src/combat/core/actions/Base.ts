@@ -1,6 +1,6 @@
-import { IActionContext } from '../interfaces/ActionContext.types';
+import type { ActionContext } from '../contexts/ActionContext.types';
 import { ActionType } from '../types/ActionType';
-import { FighterAction } from '../value-objects/FighterAction';
+import type { FighterAction } from '../value-objects/FighterAction';
 
 export abstract class BaseAction {
   /** Basiswerte */
@@ -28,13 +28,13 @@ export abstract class BaseAction {
    * Actor performs the action in the beginning, based on the higher tempo
    * @param props
    */
-  abstract resolveAsEngage(ctx: IActionContext): void;
+  abstract resolveAsEngage(ctx: ActionContext): void;
 
   /**
    * Actor reacts to an incoming action, based on the lower tempo
    * @param props
    */
-  abstract resolveAsReaction(ctx: IActionContext) // ,
+  abstract resolveAsReaction(ctx: ActionContext) // ,
   // targettedBy: {
   //   id: FighterId;
   //   state: RoundFighterState;
@@ -47,5 +47,5 @@ export abstract class BaseAction {
    * Actor performs the action in the same moment, based on the equal tempo
    * @param props
    */
-  abstract resolveAsMoment(ctx: IActionContext): void;
+  abstract resolveAsMoment(ctx: ActionContext): void;
 }

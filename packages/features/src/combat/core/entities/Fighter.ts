@@ -1,5 +1,5 @@
-import { StatusEffect } from "../effects/StatusEffect.types";
-import { ActionPattern } from "../value-objects/ActionPattern";
+import type { StatusEffect } from "../effects/StatusEffect.types";
+import type { ActionPattern } from "../value-objects/ActionPattern";
 
 export type FighterId = string;
 

@@ -1,8 +1,6 @@
+import type { CombatLog, LogLevel, LogMessage } from '@lunareclipse/features/combat';
 import type { Logger } from '@lunareclipse/logging';
 
-
-// Import-Pfad an den Package-Namen anpassen; das Package muss CombatLog, LogLevel und LogMessage exportieren
-import type { CombatLog, LogLevel, LogMessage } from '@lunareclipse/features/combat';
 
 type WinstonLike = Pick<Logger, 'silent' | 'isLevelEnabled' | 'debug' | 'info' | 'warn' | 'error'>;
 

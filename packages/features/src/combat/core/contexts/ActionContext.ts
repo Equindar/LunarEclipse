@@ -136,13 +136,14 @@ export class ActionContextImpl implements ActionContext {
     // allow preAction rules to run earlier (Engine usually calls this)
     // call the action implementation
     var base = this.actor.action.action;
-    logger.debug(
-      `${this.actor.id} benutzt: ${base.type} [t${this.actor.action.investedTempo},i${this.actor.action.investedImpact}] als [${perspective}]`,
+    this.ctxCombat.logger.debug(
+      () =>
+        `${this.actor.id} benutzt: ${base.type} [t${this.actor.action.investedTempo},i${this.actor.action.investedImpact}] als [${perspective}]`,
     );
 
     const energyCost = base.totalEnergyCost(this.actor.action);
     if (this.actor.state.energy < energyCost) {
-      logger.debug(`${this.actor.id} hat nicht genug Energie für die Aktion`);
+      this.ctxCombat.logger.debug(() => `${this.actor.id} hat nicht genug Energie für die Aktion`);
       this.actor.action = {
         action: new NoneAction(),
         investedImpact: 0,

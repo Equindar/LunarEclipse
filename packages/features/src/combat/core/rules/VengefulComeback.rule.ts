@@ -19,8 +19,9 @@ export const VengefulComebackRule: Rule = {
   apply: (ctx) => {
     const subject = ctx.roundContext!.fighters.get('Maro');
     if (subject) {
-      logger.debug(
-        `"${VengefulComebackRule.name}"-Rule angewendet. "Maro erhält 20 HP, verstärkt seinen Angriff um +2.`,
+      ctx.combatContext.logger.debug(
+        () =>
+          `"${VengefulComebackRule.name}"-Rule angewendet. "Maro erhält 20 HP, verstärkt seinen Angriff um +2.`,
       );
       subject.health += 20;
       subject.nextAttackBonus ? (subject.nextAttackBonus += 2) : 2;
