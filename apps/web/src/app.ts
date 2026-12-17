@@ -1,4 +1,6 @@
 import { serveStatic } from '@hono/node-server/serve-static';
+import { InMemoryPubSub } from '@lunareclipse/cache';
+import { ChatEvents } from '@lunareclipse/features/chat';
 import { setMissingKeyHandler } from '@lunareclipse/i18n';
 import { Hono } from 'hono';
 import { csrf } from 'hono/csrf';
@@ -6,15 +8,13 @@ import type { HonoOptions } from 'hono/hono-base';
 import { requestId, type RequestIdVariables } from 'hono/request-id';
 import { secureHeaders } from 'hono/secure-headers';
 import { languageMiddleware } from './middleware/language.middleware.js';
+import { chatRoutes } from './routes/chat.route.js';
 import combatRouter from './routes/combat.route.js';
 import databaseRouter from './routes/database.route.js';
 import { defaultRouter } from './routes/default.route.js';
 import { helloRouter } from './routes/hello.route.js';
 import languageRouter from './routes/language.route.js';
 import { ordersRouter } from './routes/orders.route.js';
-
-import { ChatEvents } from '@lunareclipse/features/chat';
-import { chatRoutes } from './routes/chat.route.js';
 import logger from './utils/logger.js';
 
 const i18nLogger = logger.child({ module: 'i18n' });

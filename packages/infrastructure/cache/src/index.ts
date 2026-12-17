@@ -1,1 +1,1 @@
-export * from "./chat/pubsub.js";
+export * from "./chat/pubsub";

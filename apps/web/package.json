@@ -20,6 +20,7 @@
   "devDependencies": {
     "@hono/vite-dev-server": "^0.26.1",
     "@lunareclipse/database": "workspace:*",
+    "@lunareclipse/cache": "workspace:*",
     "@lunareclipse/design": "workspace:*",
     "@lunareclipse/eslint": "workspace:*",
     "@lunareclipse/features": "workspace:*",
