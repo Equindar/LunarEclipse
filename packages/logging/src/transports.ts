@@ -1,10 +1,12 @@
 import fs from 'node:fs';
-import { transports as winstonTransports, format as winstonFormat } from 'winston';
+import { transports as winstonTransports } from 'winston';
 import DailyRotateFile from 'winston-daily-rotate-file';
 import { consoleFormat, fileJsonFormat } from './format';
 
-export function createConsoleTransport() {
+export function createConsoleTransport(options?: { level?: string }) {
   return new winstonTransports.Console({
+    // ohne Angabe gilt das Level des Loggers
+    level: options?.level,
     format: consoleFormat(),
   });
 }

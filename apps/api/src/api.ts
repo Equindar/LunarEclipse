@@ -1,3 +1,4 @@
+import { ApplicationError, DomainError } from '@lunareclipse/features/combat';
 import { Hono } from 'hono';
 import type { HonoOptions } from 'hono/hono-base';
 import type { JwtVariables } from 'hono/jwt';
@@ -31,6 +32,15 @@ api.route('/api', router);
 // Fallback-Routes for the API
 api.notFound((c) => c.json({ error: 'Not found' }, 404));
 api.onError((err, c) => {
+
+  if (err instanceof ApplicationError) {
+    logger.warn(err.message);
+    return c.json({ error: err.message }, 400);
+  }
+  if (err instanceof DomainError) {
+    logger.error(err.message);
+    return c.json({ error: 'Kampf konnte nicht berechnet werden' }, 422);
+  }
   logger.error({
     err,
     message: 'Unhandled API error',

@@ -29,6 +29,7 @@
   "devDependencies": {
     "@lunareclipse/typescript": "workspace:*",
     "@lunareclipse/utilities": "workspace:*",
+    "@lunareclipse/logging": "workspace:*",
     "@vitest/coverage-v8": "5.1.2",
     "vitest": "^5.1.2"
   }

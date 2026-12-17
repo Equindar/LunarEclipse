@@ -8,6 +8,12 @@ export interface LoggerOptions {
   level?: string;
   logDir?: string;
   enableFile?: boolean;
+  /** Konsole an/aus, Default true */
+  enableConsole?: boolean;
+  /** Eigenes Mindestlevel der Konsole, Default: Level des Loggers */
+  consoleLevel?: string;
+  /** Mindestlevel der info-Datei, Default "info" */
+  fileLevel?: 'debug' | 'info' | 'warn' | 'error';
   /** Retention für info-Logs, Default "14d" */
   infoRetention?: string;
   /** Retention für error-Logs, Default "30d" */
@@ -24,7 +30,7 @@ export function createLogger(options: LoggerOptions): Logger {
     level,
     defaultMeta: { service: options.service },
     format: baseFormat(),
-    transports: [createConsoleTransport()],
+    transports: options.enableConsole === false ? [] : [createConsoleTransport({ level: options.consoleLevel })],
   });
 
   if (options.enableFile) {
@@ -35,7 +41,7 @@ export function createLogger(options: LoggerOptions): Logger {
     logger.add(
       createRotateFileTransport({
         logDir: options.logDir,
-        level: 'info',
+        level: options.fileLevel ?? 'info',
         filenameSuffix: 'info',
         maxFiles: options.infoRetention ?? '14d',
       }),
@@ -51,6 +57,9 @@ export function createLogger(options: LoggerOptions): Logger {
       }),
     );
   }
+
+  // Ohne Transport würde winston bei jedem Aufruf warnen und isLevelEnabled() melden "aktiv"
+  if (logger.transports.length === 0) logger.silent = true;
 
   return logger;
 }
