@@ -1,0 +1,30 @@
+{
+  "name": "@lunareclipse/monitoring",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run",
+    "test:watch": "vitest watch",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@opentelemetry/api": "^1.9.0",
+    "@opentelemetry/sdk-node": "^0.303.0",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.301.2",
+    "@opentelemetry/resources": "^3.1.2"
+  },
+  "devDependencies": {
+    "@lunareclipse/typescript": "workspace:*",
+    "@lunareclipse/utilities": "workspace:*",
+    "@types/node": "catalog:",
+    "@vitest/coverage-v8": "5.1.2",
+    "vitest": "^5.1.2"
+  }
+}
