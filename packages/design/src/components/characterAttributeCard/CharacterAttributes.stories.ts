@@ -46,8 +46,8 @@ const meta: Meta<CharacterAttributesCardArgs> = {
   args: {
     id: "character-attributes-playground",
     pointsPerLevel: 5,
-    headSegments: 5,
-    tailSegments: 3,
+    headSegments: 8,
+    tailSegments: 7,
     shape: "rounded",
     requireAllPoints: true,
     class: "w-xl"
