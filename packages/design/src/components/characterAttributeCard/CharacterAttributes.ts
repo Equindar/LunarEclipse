@@ -209,7 +209,7 @@ export function CharacterAttributesCard(args: CharacterAttributesCardArgs = {}):
   const content = CardContent({ class: "grid gap-6", children: rows });
 
   const footer = CardFooter({
-    class: "justify-end gap-2",
+    class: "border-t justify-end gap-2",
     children: [
       Button({
         children: "Zurücksetzen",

@@ -8,7 +8,7 @@ import { COMBAT_PLANNER_UID_PLACEHOLDER } from "./CombatPlanner.expressions";
  * Wrapper einer erkannten Kombination: sitzt flach im Ziel (display: contents). Die Aktionen darin sind per
  * pointer-events abgeschaltet, damit die HoverCard der Gruppe übernimmt; der Entfernen-Button bleibt bedienbar.
  */
-const comboWrapperTw = tw`contents [&_[data-slot=combat-action]]:pointer-events-none [&_[data-slot=combat-action]_button]:pointer-events-auto`;
+const comboWrapperTw = tw`contents **:data-[slot=combat-action]:pointer-events-none [&_[data-slot=combat-action]_button]:pointer-events-auto`;
 
 /**
  * Vorlage einer Kombination: CombatActionGroup mit Platzhaltern, in die der Browser die vorhandenen
