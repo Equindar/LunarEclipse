@@ -1,12 +1,12 @@
 import { InvalidCredentialsError } from "../../core/errors/InvalidCredentialsError";
-import { Clock } from "../ports/Clock";
-import { LocalCredentialsRepository } from "../ports/LocalCredentialsRepository";
-import { LoginActivityRepository } from "../ports/LoginActivityRepository";
-import { PasswordHasher } from "../ports/PasswordHasher";
-import { SessionRepository } from "../ports/SessionRepository";
-import { TokenService } from "../ports/TokenService";
-import { UserRepository } from "../ports/UserRepository";
-import { UuidGenerator } from "../ports/UuidGenerator";
+import type { Clock } from "../ports/Clock";
+import type { LocalCredentialsRepository } from "../ports/LocalCredentialsRepository";
+import type { LoginActivityRepository } from "../ports/LoginActivityRepository";
+import type { PasswordHasher } from "../ports/PasswordHasher";
+import type { SessionRepository } from "../ports/SessionRepository";
+import type { TokenService } from "../ports/TokenService";
+import type { UserRepository } from "../ports/UserRepository";
+import type { UuidGenerator } from "../ports/UuidGenerator";
 
 export interface LoginWithPasswordInput {
   email: string;

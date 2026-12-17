@@ -4,31 +4,32 @@
   "private": true,
   "type": "module",
   "exports": {
+    ".": "./src/index.ts",
+    "./auth": {
+      "types": "./src/auth/index.ts",
+      "import": "./src/auth/index.ts",
+      "default": null
+    },
+    "./combat": {
+      "types": "./src/combat/index.ts",
+      "default": "./src/combat/index.ts"
+    },
     "./users": {
       "types": "./src/users/index.ts",
       "import": "./src/users/index.ts"
-    },
-    "./auth": {
-      "types": "./src/auth/index.ts",
-      "import": "./src/auth/index.ts"
-    }
-  },
-  "typesVersions": {
-    "*": {
-      "users": [
-        "./src/users/index.ts"
-      ],
-      "auth": [
-        "./src/auth/index.ts"
-      ]
     }
   },
   "scripts": {
+    "check-types": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
-    "check-types": "tsc --noEmit"
+    "test": "vitest run",
+    "test:watch": "vitest watch",
+    "test:coverage": "vitest run --coverage"
   },
   "devDependencies": {
     "@lunareclipse/typescript": "workspace:*",
-    "@lunareclipse/utilities": "workspace:*"
+    "@lunareclipse/utilities": "workspace:*",
+    "@vitest/coverage-v8": "5.1.2",
+    "vitest": "^5.1.2"
   }
 }

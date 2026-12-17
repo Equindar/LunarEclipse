@@ -1,12 +1,8 @@
-import fs from 'fs';
-import OpenAI from 'openai';
+import fs from 'node:fs';
 import configuration from '../../config/index.js';
+import { openai } from './openai.js';
 
-const openai = new OpenAI({
-  apiKey: configuration.integrations.openai.key,
-});
-
-export async function transcribe(filePath: string) {
+export async function transcribe(filePath: string): Promise<string> {
   const response = await openai.audio.transcriptions.create({
     file: fs.createReadStream(filePath),
     model: configuration.integrations.openai.model,

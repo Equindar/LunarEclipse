@@ -1,7 +1,7 @@
 import { InvalidRefreshTokenError } from "../../core/errors/InvalidRefreshTokenError.js";
-import { Clock } from "../ports/Clock.js";
-import { SessionRepository } from "../ports/SessionRepository.js";
-import { TokenService } from "../ports/TokenService.js";
+import type { Clock } from "../ports/Clock.js";
+import type { SessionRepository } from "../ports/SessionRepository.js";
+import type { TokenService } from "../ports/TokenService.js";
 
 export class RefreshSession {
   constructor(

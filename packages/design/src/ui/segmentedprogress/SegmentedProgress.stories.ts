@@ -50,6 +50,20 @@ export const Slanted: Story = {
   args: { shape: "slanted" },
 };
 
+export const Test: Story = {
+  argTypes: {
+    value: { control: { type: "range", min: 1, max: 300, step: 1 }, description: "Wert" },
+  },
+  args: {
+    shape: "rounded",
+    segments: 3,
+    value: 50,
+    min: 0,
+    max: 300,
+  },
+  render: (args) => frame(SegmentedProgress(args)),
+};
+
 /** Weniger Segmente, der Wert liegt zwischen zwei Segmenten: das aktuelle ist teilweise gefüllt */
 export const FewSegments: Story = {
   args: { segments: 5, value: 50 },

@@ -7,7 +7,7 @@ const config: Config = {
   dialect: 'mysql',
   dbCredentials: {
     host: configuration.database.host,
-    port: 3306,
+    port: configuration.database.port,
     user: configuration.database.user,
     password: configuration.database.password,
     database: configuration.database.name,

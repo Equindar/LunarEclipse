@@ -18,41 +18,52 @@ export function characterSignals(
   return createSignals<CharacterAttributeSignals>(id, { ...values, points });
 }
 
-/**
- * Bedingung, ob `amount` Punkte auf das Attribut gebucht werden können:
- * genug freie Punkte und der Maximalwert wird nicht überschritten.
- */
-export function buildCanAddCondition(
-  signals: SignalManager<CharacterAttributeSignals>,
-  key: CharacterAttributeKey,
-  amount: number,
-  maxValue: number
-): string {
-  return `${signals.signal("points")} >= ${amount} && ${signals.signal(key)} + ${amount} <= ${maxValue}`;
+/** Bedingung, ob `amount` Punkte gebucht werden können (es zählt nur der Vorrat, ein Maximum gibt es nicht) */
+export function buildCanAddCondition(signals: SignalManager<CharacterAttributeSignals>, amount: number): string {
+  return `${signals.signal("points")} >= ${amount}`;
 }
 
 /** Click-Handler eines +N-Buttons: bucht N Punkte vom Vorrat auf das Attribut */
 export function buildAddHandler(
   signals: SignalManager<CharacterAttributeSignals>,
   key: CharacterAttributeKey,
-  amount: number,
-  maxValue: number
+  amount: number
 ): string {
   return signals.conditionalMultiAction(
-    buildCanAddCondition(signals, key, amount, maxValue),
+    buildCanAddCondition(signals, amount),
     `${signals.signal(key)} += ${amount}`,
     `${signals.signal("points")} -= ${amount}`
   );
 }
 
 /** Wert für `data-attr:disabled` eines +N-Buttons */
-export function buildAddDisabled(
+export function buildAddDisabled(signals: SignalManager<CharacterAttributeSignals>, amount: number): string {
+  return `!(${buildCanAddCondition(signals, amount)})`;
+}
+
+/**
+ * Click-Handler des -1-Buttons: nimmt einen neu verteilten Punkt zurück und gibt ihn dem Budget zurück.
+ * Punkte, die vor diesem Level-Up verteilt waren (`baseValue`), lassen sich nicht abziehen.
+ */
+export function buildRemoveHandler(
   signals: SignalManager<CharacterAttributeSignals>,
   key: CharacterAttributeKey,
-  amount: number,
-  maxValue: number
+  baseValue: number
 ): string {
-  return `!(${buildCanAddCondition(signals, key, amount, maxValue)})`;
+  return signals.conditionalMultiAction(
+    `${signals.signal(key)} > ${baseValue}`,
+    `${signals.signal(key)} -= 1`,
+    `${signals.signal("points")} += 1`
+  );
+}
+
+/** Wert für `data-attr:disabled` des -1-Buttons: gesperrt, solange nichts neu verteilt wurde */
+export function buildRemoveDisabled(
+  signals: SignalManager<CharacterAttributeSignals>,
+  key: CharacterAttributeKey,
+  baseValue: number
+): string {
+  return `${signals.signal(key)} <= ${baseValue}`;
 }
 
 /** Setzt alle Attribute und die freien Punkte auf den Stand beim Rendern zurück */
