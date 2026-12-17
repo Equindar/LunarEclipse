@@ -3,8 +3,14 @@ import { createUserRepository } from '@lunareclipse/database/users';
 import { asUserID, CreateUser, GetUser } from '@lunareclipse/features/users';
 import { Uuid7UserIDGenerator } from '@lunareclipse/helpers';
 import { Hono } from 'hono';
+import configuration from '../config';
 
-const db = await createDatabaseConnection();
+const db = await createDatabaseConnection({
+  database: configuration.database.database,
+  host: configuration.database.host,
+  user: configuration.database.user,
+  password: configuration.database.password,
+});
 
 const idGenerator = new Uuid7UserIDGenerator();
 const userRepository = await createUserRepository(db);

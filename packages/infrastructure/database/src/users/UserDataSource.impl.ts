@@ -1,7 +1,8 @@
 import { and, eq, isNull } from 'drizzle-orm';
 import type { Database } from '../client.js';
-import { users } from '../../drizzle/migrations/schema.js';
-import type { UserDataSource, UserRow, NewUserRow } from './UserDataSource.js';
+// import { users } from '../../drizzle/migrations/schema.js';
+import { users } from '../../drizzle/index.js';
+import type { NewUserRow, UserDataSource, UserRow } from './UserDataSource.js';
 
 export class UserDataSourceImpl implements UserDataSource {
   constructor(private readonly db: Database) { }
@@ -23,20 +24,24 @@ export class UserDataSourceImpl implements UserDataSource {
     return row ?? null;
   }
 
-  async findByPId(uuid: string): Promise<UserRow | null> {
-    try {
-      const [row] = await this.db
-        .select()
-        .from(users)
-        .where(and(eq(users.pId, uuid), isNull(users.deletedAt)));
-
-      return row ?? null;
-    }
-    catch {
-      throw new Error("Error in UserDataSourceImpl.findByPId()")
-
-    }
+  // ToDo: users.uuid is type Buffer<ArrayBufferLike>, needs utils function to convert to string for comparison
+  findByUuid(uuid: string): Promise<UserRow | null> {
+    throw new Error('Method not implemented.');
   }
+  // async findByUuid(uuid: string): Promise<UserRow | null> {
+  //   try {
+  //     const [row] = await this.db
+  //       .select()
+  //       .from(users)
+  //       .where(and(eq(users.uuid, uuid), isNull(users.deletedAt)));
+
+  //     return row ?? null;
+  //   }
+  //   catch {
+  //     throw new Error("Error in UserDataSourceImpl.findByUuid()")
+
+  //   }
+  // }
 
   async updateById(id: number, row: Partial<NewUserRow>): Promise<UserRow> {
     await this.db.update(users).set(row).where(eq(users.id, id));

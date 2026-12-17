@@ -11,6 +11,7 @@ export * from "./ui/checkbox";
 export * from "./ui/collapsible";
 export * from "./ui/combobox";
 export * from "./ui/cropper";
+export * from "./ui/darkmodetoggle";
 export * from "./ui/datatable";
 export * from "./ui/dialog";
 export * from "./ui/dropdown";
@@ -55,7 +56,10 @@ export * from "./ui/tooltip";
 export * from "./ui/tour";
 
 // Components
+export * from "./components/characterAttributeCard";
+export * from "./components/characterwidget";
+export * from "./components/combatplanner";
 export * from "./components/countdown";
-export * from "./components/darkmodetoggle";
+export * from "./components/effectbar";
 export * from "./components/logcard";
 export * from "./components/login";
