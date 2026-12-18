@@ -56,6 +56,9 @@ const configuration = {
     level: env.LOG_LEVEL,
     directory: env.LOG_DIRECTORY,
   },
+  monitoring: {
+    endpoint: env.MONITORING_ENDPOINT,
+  },
   integrations: {
     github: {
       token: env.GITHUB_PAT,

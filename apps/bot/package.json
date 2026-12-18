@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@lunareclipse/logging": "workspace:*",
+    "@lunareclipse/monitoring": "workspace:*",
     "discord.js": "^14.27.0",
     "openai": "^6.49.0",
     "zod": "^4.6.5"

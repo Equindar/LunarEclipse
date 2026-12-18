@@ -1,13 +1,16 @@
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../..";
 import { CombatAction, type CombatActionData, formatCombatActionCode } from "../../ui/combataction";
+import { CombatActionGroup } from "../../ui/combatactiongroup";
 import { DRAG_COPY_UID_PLACEHOLDER, DragCopySource } from "../../ui/dragcopy";
 import { renderAttributes } from "../../utils/renderHtmlAttributes";
 import { tw } from "../../utils/tw";
+import { combosForWeapon, type PlannerCombo } from "./CombatPlanner.combos";
 import { buildCombatPlannerPoolShow } from "./CombatPlanner.expressions";
-import { combatPlannerSectionTitleTw } from "./CombatPlanner.styles";
 import type { CombatPlannerPoolAction, CombatPlannerWeapon } from "./CombatPlanner.types";
 import { CombatPlannerPatternEntry } from "./CombatPlannerPatternEntry";
 
 const poolTw = tw`flex flex-wrap gap-2`;
+const comboPoolTw = tw`flex flex-wrap gap-3`;
 
 /** Pool einer Waffe: Quellen für das Ziehen. Nur der Pool der ausgewählten Waffe ist sichtbar. */
 function renderPool(args: {
@@ -53,25 +56,100 @@ function renderPool(args: {
   return `<div${renderAttributes(attrs)}>${sources}</div>`;
 }
 
-/** Abschnitt "Verfügbare Kampfaktionen": Legende und die Pools aller Waffen */
-export function CombatPlannerPoolSection(args: {
+/**
+ * Verfügbare Angriffsmuster einer Waffe: die erlernten Kombinationen als CombatActionGroup, ziehbar wie die Aktionen.
+ * Beim Ablegen kopiert eine Quelle die Aktionen der Kombination in das Muster; `regroup()` bildet daraus wieder die Gruppe.
+ * Gesperrte Kombinationen erscheinen hier nicht, sie zeigt nur die Gruppe im Muster mit ihrem Fortschritt.
+ */
+function renderComboPool(args: {
   id: string;
-  weapons: CombatPlannerWeapon[];
-  selected: CombatPlannerWeapon;
+  weapon: CombatPlannerWeapon;
+  combos: PlannerCombo[];
+  selected: boolean;
   weaponSignal: string;
   firstTarget: string;
 }): string {
-  const pools = args.weapons
-    .map((weapon) =>
-      renderPool({
-        id: args.id,
-        weapon,
-        selected: weapon.value === args.selected.value,
-        weaponSignal: args.weaponSignal,
-        firstTarget: args.firstTarget,
+  const { id, weapon } = args;
+  const learned = args.combos.filter((combo) => !combo.locked);
+  if (learned.length === 0) return "";
+
+  const sources = learned
+    .map((combo) =>
+      DragCopySource({
+        value: `combo:${combo.id}`,
+        template: combo.actions
+          .map((action, index) => CombatPlannerPatternEntry(id, action, `${DRAG_COPY_UID_PLACEHOLDER}-${index + 1}`))
+          .join(""),
+        defaultTarget: args.firstTarget || undefined,
+        children: CombatActionGroup({
+          id: `${id}-pool-${weapon.value}-combo-${combo.id}`,
+          name: combo.name,
+          description: combo.description,
+          actions: combo.actions,
+          unlock: combo.unlock,
+          mastery: combo.mastery,
+          size: "sm",
+        }),
       })
     )
     .join("");
 
-  return `<section aria-label="Verfügbare Kampfaktionen"><h3 class="${combatPlannerSectionTitleTw}">Verfügbare Kampfaktionen</h3><p class="text-muted-foreground mb-3 text-xs">A Angriff, V Verteidigung, N Nutzen, Na Nutzen aggressiv, Nv Nutzen defensiv. Tempo (t) und Wirkung (i) verstärken eine Aktion gegen Energie.</p>${pools}</section>`;
+  const attrs = {
+    "data-slot": "combat-planner-combo-pool",
+    "data-weapon": weapon.value,
+    "data-show": buildCombatPlannerPoolShow(args.weaponSignal, weapon.value),
+    "aria-label": `Verfügbare Angriffsmuster: ${weapon.label}`,
+    style: args.selected ? undefined : "display: none",
+  };
+
+  return `<section${renderAttributes(attrs)}><div class="${comboPoolTw}">${sources}</div></section>`;
+}
+
+const TAB_ACTIONS = "actions";
+const TAB_COMBOS = "combos";
+
+/** Tabs "Verfügbare Kampfaktionen" (vorselektiert) und "Verfügbare Angriffsmuster": die Pools aller Waffen, sichtbar ist der der gewählten */
+export function CombatPlannerPoolSection(args: {
+  id: string;
+  weapons: CombatPlannerWeapon[];
+  combos: PlannerCombo[];
+  selected: CombatPlannerWeapon;
+  weaponSignal: string;
+  firstTarget: string;
+}): string {
+  const { id, weaponSignal, firstTarget } = args;
+  const tabsId = `${id}-pool-tabs`;
+
+  const pools = args.weapons
+    .map((weapon) =>
+      renderPool({ id, weapon, selected: weapon.value === args.selected.value, weaponSignal, firstTarget })
+    )
+    .join("");
+
+  const comboPools = args.weapons
+    .map((weapon) =>
+      renderComboPool({
+        id,
+        weapon,
+        combos: combosForWeapon(args.combos, weapon),
+        selected: weapon.value === args.selected.value,
+        weaponSignal,
+        firstTarget,
+      })
+    )
+    .join("");
+
+  return Tabs({
+    id: tabsId,
+    defaultValue: TAB_ACTIONS,
+    orientation: "horizontal",
+    children:
+      TabsList({
+        children:
+          TabsTrigger({ tabsId, value: TAB_ACTIONS, children: "Verfügbare Kampfaktionen" }) +
+          TabsTrigger({ tabsId, value: TAB_COMBOS, children: "Verfügbare Angriffsmuster" }),
+      }) +
+      TabsContent({ tabsId, value: TAB_ACTIONS, children: pools }) +
+      TabsContent({ tabsId, value: TAB_COMBOS, children: comboPools }),
+  });
 }

@@ -33,8 +33,10 @@ export const COMBAT_PLANNER_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export const COMBAT_PLANNER_ROOT = "[data-combat-planner]";
 
-/** Teil einer Kombination, den der Browser für das Matching braucht */
-export type CombatPlannerClientCombo = Pick<ComboDefinition, "id" | "steps" | "locked">;
+/** Teil einer Kombination, den der Browser für das Matching braucht; `weapons` sind die Waffen, unter denen sie gilt */
+export type CombatPlannerClientCombo = Pick<ComboDefinition, "id" | "steps" | "locked"> & {
+  weapons: readonly string[];
+};
 
 /** Combobox-ID der Waffenauswahl */
 export const combatPlannerWeaponId = (id: string): string => `${id}-weapon`;
@@ -131,7 +133,7 @@ export function buildCombatPlannerInit(
     "if (broken) { return; }",
     "const own = items(p);",
     "const vals = own.map((i) => i.getAttribute('data-value'));",
-    "const found = matchCombos(own.map(codeOf), COMBOS);",
+    "const found = matchCombos(own.map(codeOf), COMBOS.filter((c) => c.weapons.indexOf(weapon) >= 0));",
     "const want = found.map((m) => m.id + ':' + vals.slice(m.start, m.end).join('|')).join(',');",
     "const have = q('[data-combo-group]', p).map((w) => w.getAttribute('data-combo-group') + ':' + q('[data-slot=sortable-item]', w).map((i) => i.getAttribute('data-value')).join('|')).join(',');",
     "if (want === have) { return; }",

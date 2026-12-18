@@ -39,6 +39,9 @@ export const envSchema = z.object({
   ]).default('info'),
   LOG_DIRECTORY: z.string().default('./logs'),
 
+    // --- Monitoring
+  MONITORING_ENDPOINT: z.string(),
+
   // --- Integrations
   GITHUB_PAT: z.string().optional(),
   OPENAI_API_KEY: z.string().optional(),

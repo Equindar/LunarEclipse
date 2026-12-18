@@ -49,6 +49,11 @@ export interface CombatPlannerCombo {
   description?: string;
   /** Aktionen in der Reihenfolge des Einsatzes (mindestens eine), exakter Vergleich */
   actions: CombatActionData[];
+    /**
+   * Waffen (`value`), unter denen die Kombination gilt. Ohne Angabe gilt sie für jede Waffe, deren Pool alle
+   * Aktionen der Kombination enthält. Eine unbekannte Waffe wirft einen Fehler.
+   */
+  weapons?: string[];
   /** Gesperrt, solange `current` unter `total` liegt, siehe CombatActionGroup */
   unlock?: CombatActionGroupUnlock;
   /** Meisterschaft 0 bis 300 */

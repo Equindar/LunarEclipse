@@ -1,3 +1,4 @@
+import { initializeMonitoring } from '@lunareclipse/monitoring';
 import type { Client } from 'discord.js';
 import { BotError } from '../errors/BotError.js';
 import { registerProcessHandlers } from '../handlers/processHandlers.js';
@@ -6,9 +7,28 @@ import { registerProcessHandlers } from '../handlers/processHandlers.js';
 async function main() {
   let client: Client | undefined;
 
+  let shutdownMonitoring:
+    (() => Promise<void>) | undefined;
+
+
   try {
     // --- Configuration
     const { default: configuration } = await import('../config/index.js');
+
+    // Monitoring
+    const monitoring = await initializeMonitoring({
+      serviceName: configuration.app.name,
+      serviceVersion: '1.0.0',
+      environment: process.env.NODE_ENV,
+      endpoint: configuration.monitoring.endpoint,
+    });
+
+    if (monitoring.status === 'active') {
+      console.log('OpenTelemetry Monitoring ist aktiv.');
+      console.log(`OpenTelemetry Exporter Endpoint: ${monitoring.endpoint}`);
+    }
+
+    shutdownMonitoring = monitoring.shutdown;
 
     // --- Dependencies
     const [
@@ -29,12 +49,11 @@ async function main() {
 
     // --- Init
     client = createClient();
-    registerProcessHandlers(client);
+    registerProcessHandlers(client, shutdownMonitoring);
     client.errorHandler = await createErrorHandler(client);
 
     // --- Loading
     let events;
-
     try {
       events = await loadEvents('./events');
     } catch (error) {
@@ -47,6 +66,7 @@ async function main() {
 
     client.commands = await loadCommands('./commands');
 
+
     client.analyzers = await loadAnalyzers((error) => {
       client?.errorHandler?.handle(
         error,
@@ -55,7 +75,7 @@ async function main() {
     });
 
     // --- Registration
-    registerEvents(client, events);
+    registerEvents(client, events, { instrument: true });
 
     // --- Login
     await client.login(configuration.app.secret);
