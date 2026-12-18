@@ -44,6 +44,12 @@
       "folderNames": ["graphics"],
     },
     {
+      "name": "monitoring",
+      "base": "benchmark",
+      "color": "blue-500",
+      "folderNames": ["monitoring"],
+    },
+    {
       "name": "crypto",
       "base": "keys",
       "color": "blue-600",
