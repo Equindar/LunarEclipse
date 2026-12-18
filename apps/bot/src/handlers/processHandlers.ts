@@ -1,17 +1,22 @@
 import type { Client } from 'discord.js';
-import { shutdown } from '../lifecycle/shutdown.js';
-
-type ShutdownMonitoring = () => Promise<void>;
+import { shutdown, ShutdownMonitoring } from '../lifecycle/shutdown.js';
+import logger from '../utils/logger.js';
 
 export function registerProcessHandlers(
   client: Client,
   shutdownMonitoring?: ShutdownMonitoring,
 ): void {
-  const handleSignal = (signal: NodeJS.Signals) => {
-    shutdown(client, signal, shutdownMonitoring).catch((error) => {
-      console.error('Shutdown fehlgeschlagen:', error);
+  const handleSignal = async (signal: NodeJS.Signals): Promise<void> => {
+    try {
+      await shutdown(client, signal, shutdownMonitoring);
+
+      logger.info('Prozess wurde erfolgreich heruntergefahren.');
+      process.exitCode = 0;
+    }
+    catch (error) {
+      logger.error('Shutdown fehlgeschlagen:', error);
       process.exitCode = 1;
-    });
+    }
   };
 
   process.once('SIGINT', handleSignal);

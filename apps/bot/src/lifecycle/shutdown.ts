@@ -1,7 +1,8 @@
+import { flushLogger } from '@lunareclipse/logging';
 import type { Client } from 'discord.js';
 import logger from '../utils/logger.js';
 
-type ShutdownMonitoring = () => Promise<void>;
+export type ShutdownMonitoring = () => Promise<void>;
 
 let shutdownPromise: Promise<void> | undefined;
 
@@ -42,7 +43,23 @@ export function shutdown(
       }
     }
 
-    logger.info('Shutdown abgeschlossen.');
+    // 3. Logging beenden
+    try {
+      logger.info('Logging wird beendet...');
+      await flushLogger(logger);
+    } catch (error) {
+      errors.push(error);
+
+      process.stderr.write(
+        `[Bot] Logger konnte nicht sauber beendet werden: ${String(error)}\n`,
+      );
+    }
+
+    const now = new Date();
+    console.log(
+      `[${new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().replace('T', ' ').replace('Z', ' +01:00')}] ` +
+      "[Bot] Shutdown abgeschlossen."
+    );
 
     if (errors.length > 0) {
       throw new AggregateError(

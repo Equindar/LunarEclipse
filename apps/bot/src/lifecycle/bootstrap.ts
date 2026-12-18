@@ -54,7 +54,6 @@ async function main() {
 
     // --- Loading
     let events;
-
     try {
       events = await loadEvents('./events');
     } catch (error) {
@@ -67,6 +66,7 @@ async function main() {
 
     client.commands = await loadCommands('./commands');
 
+
     client.analyzers = await loadAnalyzers((error) => {
       client?.errorHandler?.handle(
         error,
@@ -75,7 +75,7 @@ async function main() {
     });
 
     // --- Registration
-    registerEvents(client, events);
+    registerEvents(client, events, { instrument: true });
 
     // --- Login
     await client.login(configuration.app.secret);
