@@ -23,6 +23,7 @@ Angenommene ADRs werden nicht nachträglich inhaltlich umgeschrieben. Änderunge
 | [ADR-003](ADR-003-Vertical-Slice-Architecture.md) | Vertical Slice Architecture | 📝 Vorgeschlagen |
 | [ADR-004](ADR-004-Gemeinsame-Packages.md) | Gemeinsame Packages | 📝 Vorgeschlagen |
 | [ADR-005](ADR-005-Abstraktion-des-Datenzugriffs.md) | Abstraktion des Datenzugriffs | 📝 Vorgeschlagen |
+| [ADR-006](ADR-006-WebApp-Struktur.md) | WebApp-Struktur (apps/web) | 📝 Vorgeschlagen |
 
 ## Neue Architekturentscheidung dokumentieren
 
