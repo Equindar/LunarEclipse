@@ -10,7 +10,6 @@ import { secureHeaders } from 'hono/secure-headers';
 import { languageMiddleware } from './middleware/language.middleware.js';
 import { chatRoutes } from './routes/chat.route.js';
 import combatRouter from './routes/combat.route.js';
-import databaseRouter from './routes/database.route.js';
 import { defaultRouter } from './routes/default.route.js';
 import { helloRouter } from './routes/hello.route.js';
 import languageRouter from './routes/language.route.js';
@@ -47,7 +46,7 @@ app.use('*', async (c, next) => {
 // --- Registering Routes
 app.route('/hello', helloRouter);
 app.route('/language', languageRouter);
-app.route('/database', databaseRouter);
+// app.route('/database', databaseRouter);
 app.route('/orders', ordersRouter);
 app.route('/combat', combatRouter);
 app.route("/chat", chatRoutes(bus));

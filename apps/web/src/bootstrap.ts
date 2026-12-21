@@ -2,14 +2,19 @@ import { AppError } from './errors/AppError.js';
 
 async function bootstrap() {
   try {
-    // 1. Konfiguration laden und validieren
+    // --- Configuration
     const { default: configuration } = await import('./config/index.js');
 
     // 2. Infrastruktur laden
-    const [{ default: logger }, { default: app }] = await Promise.all([
-      import('./utils/logger.js'),
-      import('./app.js'),
-    ]);
+    const [
+      { default: logger },
+      { default: app }
+    ] = await Promise.all(
+      [
+        import('./utils/logger.js'),
+        import('./app.js'),
+      ]
+    );
 
     // 3. HTTP-Server starten
     const { serve } = await import('@hono/node-server');
