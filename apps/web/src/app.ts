@@ -1,5 +1,5 @@
 import { serveStatic } from '@hono/node-server/serve-static';
-import { InMemoryPubSub } from '@lunareclipse/cache';
+import { InMemoryPubSub, RoomAccessPolicy } from '@lunareclipse/cache';
 import { ChatEvents } from '@lunareclipse/features/chat';
 import { setMissingKeyHandler } from '@lunareclipse/i18n';
 import { Hono } from 'hono';
@@ -8,6 +8,7 @@ import type { HonoOptions } from 'hono/hono-base';
 import { requestId, type RequestIdVariables } from 'hono/request-id';
 import { secureHeaders } from 'hono/secure-headers';
 import { languageMiddleware } from './middleware/language.middleware.js';
+import { devLogin, sessionMiddleware } from './middleware/session.middleware.js';
 import { chatRoutes } from './routes/chat.route.js';
 import combatRouter from './routes/combat.route.js';
 import { defaultRouter } from './routes/default.route.js';
@@ -37,6 +38,7 @@ app.use(requestId());
 // app.use('/datastar-1.0.4.js', serveStatic({ root: './public' }))
 // hier z.B. Session-Middleware (Cookies)
 
+
 app.use('*', async (c, next) => {
   // --- Example: Logging
   logger.http(`[${c.req.method}] [ID: ${c.get('requestId')}] ${c.req.url}`);
@@ -49,7 +51,11 @@ app.route('/language', languageRouter);
 // app.route('/database', databaseRouter);
 app.route('/orders', ordersRouter);
 app.route('/combat', combatRouter);
-app.route("/chat", chatRoutes(bus));
+
+// Tests: Chat
+app.post("/login", devLogin("lsdjnkf"));
+app.use("/chat/*", sessionMiddleware("lsdjnkf")); // muss userId und userName setzen
+app.route("/chat", chatRoutes(bus, new RoomAccessPolicy()));
 
 
 

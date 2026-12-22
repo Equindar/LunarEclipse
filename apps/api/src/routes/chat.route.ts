@@ -1,8 +1,7 @@
+import type { ChatEvents, PubSub } from "@lunareclipse/features/chat";
 import { Hono } from "hono";
 import { streamSSE } from "hono/streaming";
-import type { PubSub } from "../application/pubsub.port";
-import type { ChatEvents } from "../domain/chat.events";
-import { renderChatPage, renderJoin, renderMessage } from "./chat.view";
+import { renderChatPage, renderJoin, renderMessage } from "../";
 
 export const chatRoutes = (bus: PubSub<ChatEvents>) => {
   const app = new Hono();

@@ -56,23 +56,11 @@ describe("chatRoutes", () => {
   });
 
   describe("POST /send", () => {
-    it("antwortet mit 400 bei leerer Nachricht", async () => {
-      const bus = new InMemoryPubSub<ChatEvents>();
-      const publish = vi.spyOn(bus, "publish");
-      const app = chatRoutes(bus);
-
-      const res = await post(app, { user: "Anna", message: "   " });
-
-      expect(res.status).toBe(400);
-      expect(publish).not.toHaveBeenCalled();
-    });
-
     it("publiziert message.posted und antwortet mit 204", async () => {
       const bus = new InMemoryPubSub<ChatEvents>();
       const publish = vi.spyOn(bus, "publish");
-      const app = chatRoutes(bus);
 
-      const res = await post(app, { user: " Anna ", message: " Hallo " });
+      const res = await post(chatRoutes(bus), { user: " Anna ", message: " Hallo " });
 
       expect(res.status).toBe(204);
       expect(publish).toHaveBeenCalledWith(
@@ -93,14 +81,40 @@ describe("chatRoutes", () => {
       );
     });
 
-    it("kuerzt Nachrichten auf 500 Zeichen", async () => {
+    it.each([
+      ["leerer Nachricht", { user: "Anna", message: "   " }],
+      ["fehlender Nachricht", { user: "Anna" }],
+      ["zu langer Nachricht", { user: "Anna", message: "a".repeat(501) }],
+      ["zu langem Namen", { user: "x".repeat(33), message: "Hallo" }],
+      ["falschem Typ", { message: 123 }],
+    ])("antwortet bei %s mit 400 und publiziert nichts", async (_label, body) => {
       const bus = new InMemoryPubSub<ChatEvents>();
       const publish = vi.spyOn(bus, "publish");
 
-      await post(chatRoutes(bus), { user: "Anna", message: "a".repeat(600) });
+      const res = await post(chatRoutes(bus), body);
 
-      const payload = publish.mock.calls[0]![1] as ChatEvents["message.posted"];
-      expect(payload.text).toHaveLength(500);
+      expect(res.status).toBe(400);
+      expect(publish).not.toHaveBeenCalled();
+    });
+
+    it("liefert Feldfehler im Response-Body", async () => {
+      const res = await post(chatRoutes(new InMemoryPubSub<ChatEvents>()), { user: "Anna" });
+
+      expect(await res.json()).toEqual({ errors: { message: expect.any(Array) } });
+    });
+
+    it("antwortet bei kaputtem JSON mit 400 statt 500", async () => {
+      const bus = new InMemoryPubSub<ChatEvents>();
+      const publish = vi.spyOn(bus, "publish");
+
+      const res = await chatRoutes(bus).request("/send", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: "{kaputt",
+      });
+
+      expect(res.status).toBe(400);
+      expect(publish).not.toHaveBeenCalled();
     });
   });
 
