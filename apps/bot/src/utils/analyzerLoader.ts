@@ -1,9 +1,9 @@
 // utils/analyzerLoader.ts
+import { dirnameFromMeta } from '@lunareclipse/utilities';
 import path from 'node:path';
-import { dirnameFromMeta } from './esm.js';
 import { AddonLoadingError } from '../errors/AddonLoadingError.js';
-import type { MessageAnalyzer } from '../types/MessageAnalyzer.js';
 import { loadAddons } from '../handlers/addonHandler.js';
+import type { MessageAnalyzer } from '../types/MessageAnalyzer.js';
 
 const __dirname = dirnameFromMeta(import.meta.url);
 

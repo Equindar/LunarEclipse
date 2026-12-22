@@ -1,4 +1,3 @@
-import createClient from '@/client';
 
 jest.mock('discord.js', () => {
   const original = jest.requireActual('discord.js');

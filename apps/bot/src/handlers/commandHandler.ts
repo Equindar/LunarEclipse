@@ -1,11 +1,11 @@
+import { importModule } from '@lunareclipse/utilities';
 import { Collection } from 'discord.js';
 import { readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
-import type { Command } from '../types/Command.js';
-import { importModule } from '../utils/esm.js';
-import logger from '../utils/logger.js';
 import { fileURLToPath } from 'node:url';
 import { CommandLoadingError } from '../errors/CommandLoadingError.js';
+import type { Command } from '../types/Command.js';
+import logger from '../utils/logger.js';
 
 // Commands-Logger
 const commandLogger = logger.child({ module: 'Commands' });

@@ -1,8 +1,9 @@
-import ping from '@/commands/ping';
+import { describe, expect, test, vi } from 'vitest';
+import ping from './ping';
 
 describe('Ping Command', () => {
-  it('should reply with Pong!', async () => {
-    const mockReply = jest.fn();
+  test('should reply with Pong!', async () => {
+    const mockReply = vi.fn();
 
     const mockInteraction = {
       reply: mockReply,

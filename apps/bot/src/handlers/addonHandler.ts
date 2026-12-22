@@ -1,9 +1,9 @@
+import { importModule } from '@lunareclipse/utilities';
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
 import { AddonLoadingError } from '../errors/AddonLoadingError.js';
 import type { Addon } from '../types/Addon.js';
 import logger from '../utils/logger.js';
-import { importModule } from '../utils/esm.js';
 
 // Addon-Logger
 const addonLogger = logger.child({ module: 'Addons' });

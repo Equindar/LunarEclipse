@@ -1,15 +1,16 @@
 import event from '@/events/guildCreate';
+import { describe, expect, test, vi } from 'vitest';
 
 import { logger } from '@/utils/logger';
 import { Guild } from 'discord.js';
-import { mockClient } from 'test/mocks/mockClient';
+import { mockClient } from '../../../test/mocks/mockClient';
 
-jest.mock('../src/utils/logger', () => ({
-  logger: { info: jest.fn() },
+vi.mock('../src/utils/logger', () => ({
+  logger: { info: vi.fn() },
 }));
 
 describe('guildCreate Event', () => {
-  it('should log guild name and ID', () => {
+  test('should log guild name and ID', () => {
     const client = mockClient();
     const mockGuild = { id: '123', name: 'TestGuild' } as unknown as Guild;
 

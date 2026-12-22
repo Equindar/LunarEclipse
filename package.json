@@ -14,11 +14,12 @@
   "homepage": "https://github.com/Equindar/LunarEclipse#readme",
   "scripts": {
     "build": "turbo run build",
+    "check-types": "turbo run check-types",
     "dev": "turbo run dev",
-    "lint": "turbo run lint",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
+    "lint": "turbo run lint",
     "storybook": "turbo run storybook:dev --filter=@lunareclipse/design",
-    "check-types": "turbo run check-types"
+    "test": "turbo run test"
   },
   "devDependencies": {
     "turbo": "^2.9.9",
