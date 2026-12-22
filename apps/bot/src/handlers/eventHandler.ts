@@ -5,10 +5,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { withSpan } from '@lunareclipse/monitoring';
+import { importModule } from '@lunareclipse/utilities';
 import { EventExecutionError } from '../errors/EventExecutionError.js';
 import { EventLoadingError } from '../errors/EventLoadingError.js';
 import type { Event } from '../types/Event.js';
-import { importModule } from '../utils/esm.js';
 import logger from '../utils/logger.js';
 
 // Module-Logger

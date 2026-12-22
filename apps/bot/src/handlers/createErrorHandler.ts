@@ -1,7 +1,7 @@
+import { dirnameFromMeta } from '@lunareclipse/utilities';
 import { Client } from 'discord.js';
 import path from 'node:path';
 import type { NotifierFactory } from '../types/Notifier.js';
-import { dirnameFromMeta } from '../utils/esm.js';
 import { loadAddons } from './addonHandler.js';
 import { ErrorHandler } from './errorHandler.js';
 

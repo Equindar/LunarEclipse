@@ -1,9 +1,9 @@
 import { REST, Routes } from "discord.js";
-import configuration from "../config/index.js";
-import { CommandDeploymentError } from "../errors/CommandDeploymentError.js";
-import { CommandLoadingError } from "../errors/CommandLoadingError.js";
-import { loadCommands } from "../handlers/commandHandler.js";
-import logger from "../utils/logger.js";
+import configuration from "../src/config/index.js";
+import { CommandDeploymentError } from "../src/errors/CommandDeploymentError.js";
+import { CommandLoadingError } from "../src/errors/CommandLoadingError.js";
+import { loadCommands } from "../src/handlers/commandHandler.js";
+import logger from "../src/utils/logger.js";
 
 // Module-Logger
 const commandLogger = logger.child({ module: "Commands" });
